@@ -814,7 +814,9 @@ document.addEventListener('click', e => {
     b.outerHTML = `<form class="notaf" data-notaform="${esc(e)}"><input maxlength="30" placeholder="Ej. derecho +2" value="${esc(notaSel[e] && !NOTAS.includes(notaSel[e]) ? notaSel[e] : '')}"><button class="chip on">OK</button></form>`;
     setTimeout(()=>document.querySelector(`[data-notaform="${CSS.escape(e)}"] input`)?.focus(), 30); return; }
   if(d.semdia){ const f = d.semdia;
-    if(diaSemSel===f || f===hoyISO()){ diaSemSel = null; semGym = 0; pintarGym(); return; }
+    // hoy: si ya terminaste el entreno, se ve igual que un día pasado; si no, vuelves a apuntar
+    const hoyTerminado = f===hoyISO() && estado.entrenos.some(w=>w.fecha===f && (w.t||0) <= corteHoy());
+    if(diaSemSel===f || (f===hoyISO() && !hoyTerminado)){ diaSemSel = null; semGym = 0; pintarGym(); return; }
     const l = estado.entrenos.filter(w=>w.fecha===f);
     if(!l.length){ aviso('Ese día no entrenaste 😴'); return; }
     diaSemSel = f; const r = l.find(w=>w.rut && rutPorId(w.rut)); if(r) rutSel = r.rut; abierto = null;
@@ -1112,7 +1114,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-15';
+const APP_VERSION = '2026-11-29-16';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
