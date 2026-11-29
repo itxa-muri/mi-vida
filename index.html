@@ -209,6 +209,10 @@ input::-webkit-date-and-time-value{text-align:left}
 .subh{margin:22px 0 0;font-size:13px;font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-items:center;padding:24px}
 #login.on{display:grid}#login form{width:100%;max-width:380px;display:grid;gap:10px;text-align:center}
+.rango{margin:2px 0 0;font-size:12px;font-weight:800;color:var(--plink)}
+.consejo{display:flex;align-items:center;gap:10px;margin-top:8px;background:var(--bg);border-radius:14px;padding:10px 10px 10px 12px;font-size:14px;font-weight:700;line-height:1.35}
+.consejo b{font-weight:900}.consejo.sube{box-shadow:inset 0 0 0 2px var(--acc)}.consejo.sube b{color:var(--acc)}
+.consejo button{border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:40px;padding:0 14px;font-weight:900;flex:none}
 .notas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .notas .chip{min-height:36px;padding:5px 12px;font-size:13px;background:var(--bg);border-color:transparent;color:var(--plink)}
 .notas .chip.on{background:var(--acc);color:#fff}
@@ -581,6 +585,7 @@ function pintarGym(){
     const sets = seriesAbiertas().filter(w=>w.ej===e), v = valoresDe(e), open = abierto===e, E = esc(e);
     const ok = guardadoEj===e;
     return `<div class="excard"><div class="exrow"><b>${E}</b><button class="dots sm" data-ejmenu="${i}" aria-label="Opciones de ${E}">⋯</button>${sets.length?`<span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span>`:''}</div>
+      ${rangoTxt(e)}${sets.length ? '' : consejoHtml(e)}
       ${sets.length ? `<div class="pills">${sets.map((x,k)=>`<span class="pill ${x.id===recien?'nueva':''}">${k+1}ª · ${x.reps} × ${String(x.kg).replace('.',',')} kg${x.nota?' · '+esc(x.nota):''}<button data-delset="${x.id}" aria-label="Borrar serie">×</button></span>`).join('')}</div>` : ''}
       ${open ? `<div class="step"><span>Repeticiones</span><span class="ctl"><button data-mas="reps" data-ej="${E}" data-n="-1" aria-label="Menos repeticiones">−</button><input class="num" data-val="reps" data-ej="${E}" inputmode="numeric" aria-label="Repeticiones" value="${v.reps}"><button data-mas="reps" data-ej="${E}" data-n="1" aria-label="Más repeticiones">+</button></span></div>
         <div class="step"><span>Kilos</span><span class="ctl"><button data-mas="kg" data-ej="${E}" data-n="-2.5" aria-label="Menos kilos">−</button><input class="num" data-val="kg" data-ej="${E}" inputmode="decimal" aria-label="Kilos" value="${String(v.kg).replace('.',',')}"><button data-mas="kg" data-ej="${E}" data-n="2.5" aria-label="Más kilos">+</button></span></div>
@@ -776,6 +781,7 @@ document.addEventListener('click', e => {
     estado.finEntreno = { fecha:hoyISO(), t:Date.now() };
     aviso(`✓ Entreno guardado${n ? ` · ${n} serie${n>1?'s':''}` : ''}${seg > 0 ? ` · ${duracionTxt(seg)}` : ''}`); abierto = null; valores = {}; guardar(); pintar(); window.scrollTo({top:0,behavior:'smooth'}); return; }
   if(d.verhoy){ diaSel = new Date(); refCal = new Date(); pintarCal(); ir('cal'); return; }
+  if(d.usarkg){ valoresDe(d.ej).kg = +d.usarkg; abierto = d.ej; pintarGym(); return; }
   if(d.nota){ notaSel[d.ej] = notaSel[d.ej]===d.nota ? '' : d.nota; pintarGym(); return; }
   if(d.notaotra){ const e = d.notaotra;
     b.outerHTML = `<form class="notaf" data-notaform="${esc(e)}"><input maxlength="30" placeholder="Ej. derecho +2" value="${esc(notaSel[e] && !NOTAS.includes(notaSel[e]) ? notaSel[e] : '')}"><button class="chip on">OK</button></form>`;
@@ -822,6 +828,10 @@ document.addEventListener('click', e => {
     cerrarMenu(); guardar(); pintar(); return; }
   if(d.m){ const r = rutActual();
     if(d.m==='ren'){ pintarMenu(true); return; }
+    if(d.m==='rango'){ const e = r.ej[menuCtx.i], rg = rangoDe(e);
+      $('menuCont').innerHTML = `<h1 style="font-size:22px">Repeticiones objetivo</h1><p class="note" style="margin:4px 0 0">Cuando llegues al máximo en todas las series, la app te dirá que subas de peso.</p>
+        <form id="fRango" style="display:grid;gap:8px;margin-top:10px"><div class="row"><label class="lab">Mínimo<input id="rMin" type="number" inputmode="numeric" min="1" value="${rg?rg.min:8}"></label><label class="lab">Máximo<input id="rMax" type="number" inputmode="numeric" min="1" value="${rg?rg.max:10}"></label></div><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
+      return; }
     if(d.m==='sube' || d.m==='baja'){ const i = menuCtx.i, j = d.m==='sube' ? i-1 : i+1; [r.ej[i], r.ej[j]] = [r.ej[j], r.ej[i]]; menuCtx.i = j; guardar(); pintarGym(); pintarMenu(); return; }
     if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = d.m==='quita' ? '¿Seguro? Toca otra vez para quitarlo' : '¿Seguro? Toca otra vez para borrarla'; return; }
     if(d.m==='quita'){ const i = menuCtx.i; papelera = { ej: r.ej[i], rut: r.id, i }; mostrarDeshacer(`«${r.ej[i]}» quitado`); r.ej.splice(i,1); }
@@ -859,6 +869,9 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   if(f.dataset.notaform){ notaSel[f.dataset.notaform] = f.querySelector('input').value.trim(); pintarGym(); return; }
+  if(f.id==='fRango'){ const a = +$('rMin').value, z = +$('rMax').value;
+    if(!(a>=1 && z>=a)){ $('mErr').textContent = 'El máximo tiene que ser igual o mayor que el mínimo'; return; }
+    const e = rutActual().ej[menuCtx.i]; (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; cerrarMenu(); guardar(); pintarGym(); return; }
   if(f.id==='fFecha'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.fecha = $('mFecha').value; cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fRen'){ const n = $('mNom').value.trim(); if(!n){ $('mErr').textContent = 'Escribe un nombre'; return; }
     if(menuCtx.tipo==='tar'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.t = n; cerrarMenu(); guardar(); pintar(); return; }
@@ -938,6 +951,7 @@ function pintarMenu(renombrar){
       ? `<h1 style="font-size:22px">Cambiar nombre</h1><form id="fRen" style="display:grid;gap:8px;margin-top:10px"><input id="mNom" value="${esc(e)}" maxlength="40"><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`
       : `<h1 style="font-size:22px">${esc(e)}</h1>
         <button class="mopt" data-m="ren">✎ Cambiar nombre</button>
+        <button class="mopt" data-m="rango">🎯 Repeticiones objetivo${rangoDe(e)?' ('+rangoDe(e).txt+')':''}</button>
         <button class="mopt" data-m="sube" ${i===0?'disabled':''}>↑ Subir</button>
         <button class="mopt" data-m="baja" ${i===r.ej.length-1?'disabled':''}>↓ Bajar</button>
         <button class="mopt rojo" data-m="quita">✕ Quitar de la rutina</button>`;
@@ -950,6 +964,33 @@ function pintarMenu(renombrar){
   }
   if(renombrar) setTimeout(()=>{ const x = $('mNom'); x.focus(); x.select(); }, 60);
 }
+/* --- Recomendación para subir de peso (doble progresión) ---
+   Cada ejercicio tiene un rango de repeticiones (ej. 8-10).
+   Si el último día hiciste el máximo del rango en TODAS las series con el mismo peso → toca subir. */
+const RANGOS_INI = {   // rangos recomendados para ganar músculo: compuestos más pesados, aislamiento con más repes
+  'Hip thrust':'8-12', 'Peso muerto rumano':'8-12', 'Búlgaras':'8-12', 'Curl femoral':'10-15', 'Abducciones':'15-20',
+  'Jalón al pecho':'8-12', 'Pullover':'10-15', 'Remo unilateral':'8-12', 'Remo en polea':'8-12', 'hiperextensiones':'10-15',
+  'Face pull cuerda en polea':'12-20', 'Face pull':'12-20', 'Curl inclinado mancuernas':'10-15',
+  'Prensa':'8-12', 'Goblet squat':'10-15', 'Extensión de cuádriceps':'12-15', 'Gemelo de pie o máquina':'12-20',
+  'Press de banca':'6-10', 'Press inclinado':'8-12', 'Aperturas':'12-15', 'Elevaciones laterales':'12-20', 'Extensión tríceps polea':'10-15' };
+function rangoDe(e){ const t = (estado.rangos||{})[e] ?? RANGOS_INI[e]; const m = /^(\d+)\s*-\s*(\d+)$/.exec(t||''); return m ? { min:+m[1], max:+m[2], txt:`${m[1]}-${m[2]}` } : null; }
+function rangoTxt(e){ const r = rangoDe(e); return r ? `<p class="rango">🎯 ${r.txt} repes</p>` : ''; }
+const salto = kg => kg >= 20 ? 2.5 : kg >= 8 ? 1 : 0.5;     // cuánto subir según el peso
+function consejo(e){
+  const r = rangoDe(e); if(!r) return null;
+  const pasadas = estado.entrenos.filter(w=>w.ej===e && w.fecha<hoyISO() && !/aproximaci/i.test(w.nota||''));
+  if(!pasadas.length) return null;
+  const f = pasadas.map(w=>w.fecha).sort().at(-1), l = pasadas.filter(w=>w.fecha===f);
+  const top = Math.max(...l.map(w=>w.kg)), conTop = l.filter(w=>w.kg===top);
+  if(conTop.every(w=>w.reps>=r.max)){ const nuevo = Math.round((top + salto(top))*10)/10;
+    return { tipo:'sube', kg:nuevo, txt:`💡 Sube a <b>${kgTxt(nuevo)} kg</b>: la última vez llegaste a ${r.max} repes en todas las series con ${kgTxt(top)} kg.` }; }
+  const min = Math.min(...conTop.map(w=>w.reps));
+  if(min < r.min) return { tipo:'baja', kg:top, txt:`💡 Mantén <b>${kgTxt(top)} kg</b> (o baja un poco): la última vez hiciste ${min} repes y tu objetivo es ${r.txt}.` };
+  return { tipo:'mantén', kg:top, txt:`💡 Sigue con <b>${kgTxt(top)} kg</b> e intenta llegar a ${r.max} repes en todas las series.` };
+}
+function consejoHtml(e){ const c = consejo(e); if(!c) return '';
+  return `<div class="consejo ${c.tipo==='sube'?'sube':''}"><span>${c.txt}</span>${c.tipo==='sube'?`<button data-usarkg="${c.kg}" data-ej="${esc(e)}">Usar</button>`:''}</div>`; }
+
 /* --- Notas de la serie (aproximación, al fallo...) --- */
 const NOTAS = ['Aproximación', 'Al fallo', 'Con ayuda', 'Dropset'];
 let notaSel = {};                 // nota elegida para la próxima serie de cada ejercicio
@@ -1036,7 +1077,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-6';
+const APP_VERSION = '2026-11-29-7';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
