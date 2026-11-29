@@ -1014,6 +1014,20 @@ precargar();
 pintar();
 iniciar();
 
+/* ================= ACTUALIZACIÓN AUTOMÁTICA =================
+   GitHub Pages deja la web guardada en el móvil unos 10 minutos.
+   Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
+const APP_VERSION = '2026-11-29-4';
+async function buscarVersion(){
+  try{
+    const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
+    const m = (await r.text()).match(/APP_VERSION = '([^']+)'/);
+    if(m && m[1] !== APP_VERSION) location.replace('./?v=' + m[1]);
+  }catch(e){}
+}
+buscarVersion();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible') buscarVersion(); });
+
 /* ================= 12. SUPABASE: entrar, cargar y guardar ================= */
 async function subir(){
   if(!sb || !usuario || !listo) return;
