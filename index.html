@@ -560,7 +560,7 @@ function pintarGym(){
     const l = estado.entrenos.filter(w=>w.fecha===diaSemSel), seg = (estado.sesiones||[]).filter(x=>x.fecha===diaSemSel).reduce((n,x)=>n+x.seg,0);
     const ejs = [...new Set([...r.ej.filter(e=>l.some(w=>w.ej===e)), ...l.map(w=>w.ej)])];
     const tit = (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaSemSel,{weekday:'long',day:'numeric',month:'short'}));
-    $('ejercicios').innerHTML = `<div class="viendo"><div><small>Estás viendo</small><b>${tit}</b><span>${l.length} serie${l.length>1?'s':''}${seg?' · ⏱ '+duracionTxt(seg):''}</span></div><button data-volverhoy="1">Volver a hoy</button></div>`
+    $('ejercicios').innerHTML = `<h2 style="margin:6px 0 0">${tit}</h2>`
       + ejs.map(e=>{ const sets = l.filter(w=>w.ej===e);
         return `<div class="excard"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
           <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('');
