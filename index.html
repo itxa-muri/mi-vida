@@ -1006,7 +1006,8 @@ const RANGOS_INI = {   // rangos recomendados para ganar músculo: compuestos m�
   'Face pull cuerda en polea':'12-20', 'Face pull':'12-20', 'Curl inclinado mancuernas':'10-15',
   'Prensa':'8-12', 'Goblet squat':'10-15', 'Extensión de cuádriceps':'12-15', 'Gemelo de pie o máquina':'12-20',
   'Press de banca':'6-10', 'Press inclinado':'8-12', 'Aperturas':'12-15', 'Elevaciones laterales':'12-20', 'Extensión tríceps polea':'10-15',
-  'Press en máquina':'8-12', 'Press de hombro':'8-12', 'Press militar':'6-10', 'Fondos':'8-12', 'Sentadilla':'6-10' };
+  'Press en máquina':'8-12', 'Press de hombro':'8-12', 'Press militar':'6-10', 'Fondos':'8-12', 'Sentadilla':'6-10',
+  'Patada en polea':'12-15', 'Patada de glúteo en polea':'12-15', 'Step-up':'8-12', 'Step up':'8-12' };
 // busca el rango sin fijarse en mayúsculas ni tildes ("Press en maquina" = "Press en máquina")
 const normal = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const rangoBase = e => RANGOS_INI[e] ?? Object.entries(RANGOS_INI).find(([k])=>normal(k)===normal(e))?.[1];
@@ -1119,7 +1120,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-20';
+const APP_VERSION = '2026-11-29-21';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
