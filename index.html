@@ -84,6 +84,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .calhead{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
 .calhead b{font-size:20px;font-weight:900}
 .arrow{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:18px;font-weight:900}
+.arrow:disabled{opacity:.3}.semhead{margin:14px 0 0}.semhead b{font-size:17px}.semhead+.semana{margin-top:8px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal .dn{font-size:12px;color:var(--soft);font-weight:800;padding-bottom:2px}
 .day{border:0;background:none;border-radius:14px;padding:6px 0 4px;min-height:48px;font-weight:800;display:grid;place-items:center;gap:1px}
@@ -813,12 +814,13 @@ document.addEventListener('click', e => {
     b.outerHTML = `<form class="notaf" data-notaform="${esc(e)}"><input maxlength="30" placeholder="Ej. derecho +2" value="${esc(notaSel[e] && !NOTAS.includes(notaSel[e]) ? notaSel[e] : '')}"><button class="chip on">OK</button></form>`;
     setTimeout(()=>document.querySelector(`[data-notaform="${CSS.escape(e)}"] input`)?.focus(), 30); return; }
   if(d.semdia){ const f = d.semdia;
-    if(diaSemSel===f || f===hoyISO()){ diaSemSel = null; pintarGym(); return; }
+    if(diaSemSel===f || f===hoyISO()){ diaSemSel = null; semGym = 0; pintarGym(); return; }
     const l = estado.entrenos.filter(w=>w.fecha===f);
     if(!l.length){ aviso('Ese día no entrenaste 😴'); return; }
     diaSemSel = f; const r = l.find(w=>w.rut && rutPorId(w.rut)); if(r) rutSel = r.rut; abierto = null;
     pintarGym(); return; }
-  if(d.volverhoy){ diaSemSel = null; pintarGym(); return; }
+  if(d.volverhoy){ diaSemSel = null; semGym = 0; pintarGym(); return; }
+  if(d.semg){ if(b.disabled) return; semGym = Math.min(0, semGym + +d.semg); diaSemSel = null; pintarGym(); return; }
   if(d.borradia){
     if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = '¿Seguro? Toca otra vez para borrarlo todo';
       setTimeout(()=>{ if(b.isConnected && b.classList.contains('seguro')){ b.classList.remove('seguro'); b.textContent = '✕ Borrar el entreno de este día'; } }, 4000); return; }
@@ -1039,13 +1041,18 @@ function resumenDia(f){
     <p class="rn">${l.length} serie${l.length>1?'s':''}${seg?' · ⏱ '+duracionTxt(seg):''} · ${miles(l.reduce((n,w)=>n+w.reps*w.kg,0))} kg movidos</p>
     ${ejs.map(e=>{ const s = l.filter(w=>w.ej===e); return `<div class="rej"><span>${esc(e)}</span><span>${s.length} × · máx ${kgTxt(Math.max(...s.map(w=>w.kg)))} kg</span></div>`; }).join('')}</div>`;
 }
+let semGym = 0;                   // 0 = esta semana, -1 = la pasada... (flechas ‹ ›)
 function pintarSemanaGym(){
-  const hoy = new Date(), lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay()+6)%7));
+  const lun = new Date(); lun.setHours(12,0,0,0); lun.setDate(lun.getDate() - ((lun.getDay()+6)%7) + semGym*7);
+  const dom = new Date(lun); dom.setDate(lun.getDate()+6);
+  const titulo = semGym===0 ? 'Esta semana' : semGym===-1 ? 'Semana pasada'
+    : `${lun.getDate()} ${lun.toLocaleDateString('es-ES',{month:'short'})} – ${dom.getDate()} ${dom.toLocaleDateString('es-ES',{month:'short'})}`;
   let n = 0, html = '';
   ['L','M','X','J','V','S','D'].forEach((l,i)=>{ const d = new Date(lun); d.setDate(lun.getDate()+i); const f = iso(d);
     const on = estado.entrenos.some(w=>w.fecha===f); if(on) n++;
     html += `<button class="d ${on?'on':''} ${f===hoyISO()?'hoy':''} ${f===diaSemSel?'sel':''}" data-semdia="${f}" aria-label="${fechaBonita(f,{weekday:'long',day:'numeric'})}"><i></i>${l}</button>`; });
-  $('gymSemana').innerHTML = `<div class="semana"><div class="ds">${html}</div><div class="n"><b>${n}</b>entreno${n===1?'':'s'}<br>esta semana</div></div>`;
+  $('gymSemana').innerHTML = `<div class="calhead semhead"><button class="arrow" data-semg="-1" aria-label="Semana anterior">‹</button><b>${titulo}</b><button class="arrow" data-semg="1" ${semGym>=0?'disabled':''} aria-label="Semana siguiente">›</button></div>
+    <div class="semana"><div class="ds">${html}</div><div class="n"><b>${n}</b>entreno${n===1?'':'s'}<br>${semGym===0?'esta semana':'esa semana'}</div></div>`;
 
 }
 /* --- Tiempo de entreno (desde la primera serie de hoy) --- */
@@ -1105,7 +1112,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-14';
+const APP_VERSION = '2026-11-29-15';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
