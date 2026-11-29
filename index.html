@@ -361,7 +361,6 @@ nav .plus svg{width:28px;height:28px}
     <div class="row" style="justify-content:space-between"><h1>Gimnasio</h1><div class="seg"><button data-v="gym" class="">Entreno</button><button data-v="prog" class="on">Progreso</button></div></div>
     <p class="sub">Elige rutina y ejercicio para ver cómo vas.</p>
     <label class="lab" style="margin-top:16px">Rutina<select id="selRutP" class="bigsel" aria-label="Elegir rutina"></select></label>
-    <div id="rutTiempo"></div>
     <label class="lab" style="margin-top:10px">Ejercicio<select id="selEjP" class="bigsel" aria-label="Elegir ejercicio"></select></label>
     <div id="progLista" style="margin-top:18px"></div>
   </section>
@@ -586,7 +585,7 @@ function pintarGym(){
     const l = estado.entrenos.filter(w=>w.fecha===diaSemSel), seg = (estado.sesiones||[]).filter(x=>x.fecha===diaSemSel).reduce((n,x)=>n+x.seg,0);
     const ejs = [...new Set([...r.ej.filter(e=>l.some(w=>w.ej===e)), ...l.map(w=>w.ej)])];
     const tit = (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaSemSel,{weekday:'long',day:'numeric',month:'short'}));
-    $('ejercicios').innerHTML = `<h2 style="margin:6px 0 0">${tit}</h2>${seg ? `<p class="rango" style="margin:-2px 0 4px">⏱ ${duracionTxt(seg)} de entreno</p>` : ''}`
+    $('ejercicios').innerHTML = `<h2 style="margin:6px 0 0">${tit}</h2>${seg ? `<p class="rango" style="margin:-2px 0 4px">${duracionTxt(seg)} de entreno</p>` : ''}`
       + ejs.map(e=>{ const sets = l.filter(w=>w.ej===e);
         return `<div class="excard"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
           <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('');
@@ -696,9 +695,6 @@ function pintarProgreso(){
   if(!grupos.some(g=>g.id===rutProg)){ const u = [...estado.entrenos].reverse().find(w=>w.rut && grupos.some(g=>g.id===w.rut)); rutProg = u ? u.rut : grupos[0]?.id; }
   $('selRutP').innerHTML = grupos.map(g=>`<option value="${g.id}" ${g.id===rutProg?'selected':''}>${esc(g.n)}</option>`).join('');
   const g = grupos.find(x=>x.id===rutProg);
-  // tiempo de la rutina entera (no de un ejercicio): último entreno y media
-  const ses = (estado.sesiones||[]).filter(x=>x.rut===rutProg && x.seg>0).sort((a,b)=>a.fecha<b.fecha?-1:1);
-  $('rutTiempo').innerHTML = ses.length ? `<p class="sub" style="margin:8px 2px 0;font-weight:800;color:var(--plink)">⏱ Último entreno: ${duracionTxt(ses.at(-1).seg)}</p>` : '';
   if(!g || !g.ej.length){ $('selEjP').innerHTML = ''; $('progLista').innerHTML = `<div class="empty">Esta rutina no tiene ejercicios.</div>`; return; }
   if(!g.ej.includes(abiertoP)) abiertoP = g.ej.find(e=>porDia(e).length) || g.ej[0];
   $('selEjP').innerHTML = g.ej.map(e=>`<option ${e===abiertoP?'selected':''}>${esc(e)}</option>`).join('');
@@ -1045,7 +1041,7 @@ function resumenDia(f){
   const r = l.find(w=>w.rut && rutPorId(w.rut)), seg = (estado.sesiones||[]).filter(x=>x.fecha===f).reduce((n,x)=>n+x.seg,0);
   const ejs = [...new Set(l.map(w=>w.ej))];
   return `<div class="resdia"><div class="rt"><b>${tit}</b><span>${r?esc(rutPorId(r.rut).n):''}</span></div>
-    <p class="rn">${l.length} serie${l.length>1?'s':''}${seg?' · ⏱ '+duracionTxt(seg):''} · ${miles(l.reduce((n,w)=>n+w.reps*w.kg,0))} kg movidos</p>
+    <p class="rn">${l.length} serie${l.length>1?'s':''}${seg?' · '+duracionTxt(seg):''} · ${miles(l.reduce((n,w)=>n+w.reps*w.kg,0))} kg movidos</p>
     ${ejs.map(e=>{ const s = l.filter(w=>w.ej===e); return `<div class="rej"><span>${esc(e)}</span><span>${s.length} × · máx ${kgTxt(Math.max(...s.map(w=>w.kg)))} kg</span></div>`; }).join('')}</div>`;
 }
 let semGym = 0;                   // 0 = esta semana, -1 = la pasada... (flechas ‹ ›)
@@ -1119,7 +1115,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-17';
+const APP_VERSION = '2026-11-29-18';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
