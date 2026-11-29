@@ -71,6 +71,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .check{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:none;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;transition:transform .15s}
 .check.on{background:var(--acc);border-color:var(--acc)}.check:active{transform:scale(.85)}
 .done .txt{text-decoration:line-through;color:var(--soft)}
+.done .txt small{display:inline-block;width:100%}  /* lo de debajo del nombre no se tacha */
 .tag{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap;background:var(--pl);color:var(--plink)}
 .del{background:none;border:0;color:var(--soft);font-size:22px;width:40px;height:44px;flex:none}
 .empty{color:var(--soft);padding:14px 2px;font-weight:700}
@@ -379,7 +380,7 @@ const fechaBonita = (f, op={day:'numeric',month:'short'}) => new Date(f+'T12:00'
 /* ================= 2. GUARDAR Y CARGAR ================= */
 let timer;
 function guardar(){
-  try{ localStorage.setItem('vidaAlDia', JSON.stringify(estado)); }catch(e){}
+  try{ localStorage.setItem('vidaAlDia', JSON.stringify(estado)); localStorage.setItem('vidaPendiente','1'); }catch(e){}
   clearTimeout(timer);
   timer = setTimeout(subir, 600);
 }
@@ -545,7 +546,7 @@ function filaPago(p, d){
   const rojo = aviso.includes('¿ya pagado?') || aviso==='Toca hoy';
   const fin = p.hasta ? ` · hasta ${mesBonito(p.hasta)}` : '';
   return `<div class="item ${on?'done':''}"><button class="check ${on?'on':''}" data-pag="${p.id}" data-mes="${claveMes(d)}" aria-label="Marcar pagado">${on?'✓':''}</button>
-    <button class="txt" data-editpag="${p.id}" style="background:none;border:0;text-align:left;padding:0">${esc(p.n)}<small><span style="${rojo?'color:var(--acc)':''}">${aviso}</span>${fin} · <u>editar</u></small></button>
+    <button class="txt" data-editpag="${p.id}" style="background:none;border:0;text-align:left;padding:0">${esc(p.n)}<small><span style="${rojo?'color:var(--acc)':''}">${aviso}</span>${fin} · <u style="display:inline-block">editar</u></small></button>
     <span class="money" style="padding-right:4px">${euros(p.importe)}</span></div>`;
 }
 function proximoPago(){   // el siguiente pago con día fijo que aún no está marcado como pagado
@@ -893,7 +894,9 @@ iniciar();
 async function subir(){
   if(!sb || !usuario || !listo) return;
   const { pasos, ...resto } = estado;                 // los pasos van en su propia tabla
-  const { error } = await sb.from('estado').upsert({ user_id: usuario.id, datos: resto, updated_at: new Date().toISOString() });
+  let error = true;
+  try{ ({ error } = await sb.from('estado').upsert({ user_id: usuario.id, datos: resto, updated_at: new Date().toISOString() })); }catch(e){}
+  if(!error){ try{ localStorage.removeItem('vidaPendiente'); }catch(e){} }
   marcarNube(!error);
 }
 async function subirPasos(fecha, n){
@@ -906,12 +909,16 @@ async function cargarPasos(){
   if(data){ estado.pasos = {}; data.forEach(r=>{ estado.pasos[r.fecha] = r.n; }); }
 }
 async function cargarTodo(){
-  const { data, error } = await sb.from('estado').select('datos').eq('user_id', usuario.id).maybeSingle();
-  if(error){ marcarNube(false); return; }
-  if(data && data.datos){ estado = Object.assign(vacio(), data.datos); }
+  let data = null, error = true;
+  try{ ({ data, error } = await sb.from('estado').select('datos').eq('user_id', usuario.id).maybeSingle()); }catch(e){}
+  if(error){ marcarNube(false); return; }                       // sin conexión: seguimos con lo del móvil
+  let pend = false; try{ pend = localStorage.getItem('vidaPendiente')==='1'; }catch(e){}
+  // si hay cambios hechos sin conexión, mandan los del móvil; si no, los de la nube
+  if(data && data.datos && !pend){ estado = Object.assign(vacio(), data.datos); }
   precargar();
-  await cargarPasos();
+  try{ await cargarPasos(); }catch(e){}
   listo = true;
+  if(pend) subir();
   try{ localStorage.setItem('vidaAlDia', JSON.stringify(estado)); }catch(e){}
   pintar(); marcarNube(true);
   if(!data) setTimeout(()=>abrirAjustes(true), 400);  // cuenta nueva: ofrecer importar
@@ -924,7 +931,10 @@ async function iniciar(){
   if(data.session){ usuario = data.session.user; $('login').classList.remove('on'); await cargarTodo(); }
   else $('login').classList.add('on');
   // al volver a la app (por ejemplo, después del atajo), refrescar pasos
-  document.addEventListener('visibilitychange', async () => { if(document.visibilityState==='visible' && listo){ await cargarPasos(); pintarInicio(); pintarCal(); } });
+  document.addEventListener('visibilitychange', async () => { if(document.visibilityState!=='visible' || !usuario) return;
+    if(!listo){ await cargarTodo(); return; }
+    try{ await cargarPasos(); }catch(e){} pintarInicio(); pintarCal(); });
+  window.addEventListener('online', () => { if(usuario && !listo) cargarTodo(); else if(listo) subir(); });
 }
 $('fLogin').addEventListener('submit', async e => {
   e.preventDefault(); const email = $('lMail').value.trim(), pass = $('lPass').value, crear = e.submitter && e.submitter.dataset.crear;
