@@ -209,6 +209,10 @@ input::-webkit-date-and-time-value{text-align:left}
 .subh{margin:22px 0 0;font-size:13px;font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-items:center;padding:24px}
 #login.on{display:grid}#login form{width:100%;max-width:380px;display:grid;gap:10px;text-align:center}
+.notas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.notas .chip{min-height:36px;padding:5px 12px;font-size:13px;background:var(--bg);border-color:transparent;color:var(--plink)}
+.notas .chip.on{background:var(--acc);color:#fff}
+.notaf{display:flex;gap:6px;flex:1 1 100%}.notaf input{min-height:38px;padding:6px 10px;font-size:15px}
 .addex{width:100%;border:2px dashed var(--line);background:none;border-radius:18px;min-height:52px;font-weight:800;color:var(--soft);margin-top:10px}
 .edrow{display:flex;gap:6px;align-items:center}.edrow input{flex:1}
 .edrow .del{width:36px}
@@ -580,6 +584,7 @@ function pintarGym(){
       ${sets.length ? `<div class="pills">${sets.map((x,k)=>`<span class="pill ${x.id===recien?'nueva':''}">${k+1}ª · ${x.reps} × ${String(x.kg).replace('.',',')} kg${x.nota?' · '+esc(x.nota):''}<button data-delset="${x.id}" aria-label="Borrar serie">×</button></span>`).join('')}</div>` : ''}
       ${open ? `<div class="step"><span>Repeticiones</span><span class="ctl"><button data-mas="reps" data-ej="${E}" data-n="-1" aria-label="Menos repeticiones">−</button><input class="num" data-val="reps" data-ej="${E}" inputmode="numeric" aria-label="Repeticiones" value="${v.reps}"><button data-mas="reps" data-ej="${E}" data-n="1" aria-label="Más repeticiones">+</button></span></div>
         <div class="step"><span>Kilos</span><span class="ctl"><button data-mas="kg" data-ej="${E}" data-n="-2.5" aria-label="Menos kilos">−</button><input class="num" data-val="kg" data-ej="${E}" inputmode="decimal" aria-label="Kilos" value="${String(v.kg).replace('.',',')}"><button data-mas="kg" data-ej="${E}" data-n="2.5" aria-label="Más kilos">+</button></span></div>
+        ${notasHtml(e)}
         <button class="apuntar ${ok?'guardado':'listo'}" data-guardaserie="${E}">${ok ? `✓ ¡Serie ${sets.length} guardada!` : `✓ Apuntar serie ${sets.length+1}`}</button>
         <button class="cerrar" data-abrir="__">Cerrar</button>`
       : `<button class="apuntar" data-abrir="${E}">+ Apuntar serie${sets.length?' '+(sets.length+1):''}</button>`}</div>`;
@@ -771,6 +776,10 @@ document.addEventListener('click', e => {
     estado.finEntreno = { fecha:hoyISO(), t:Date.now() };
     aviso(`✓ Entreno guardado${n ? ` · ${n} serie${n>1?'s':''}` : ''}${seg > 0 ? ` · ${duracionTxt(seg)}` : ''}`); abierto = null; valores = {}; guardar(); pintar(); window.scrollTo({top:0,behavior:'smooth'}); return; }
   if(d.verhoy){ diaSel = new Date(); refCal = new Date(); pintarCal(); ir('cal'); return; }
+  if(d.nota){ notaSel[d.ej] = notaSel[d.ej]===d.nota ? '' : d.nota; pintarGym(); return; }
+  if(d.notaotra){ const e = d.notaotra;
+    b.outerHTML = `<form class="notaf" data-notaform="${esc(e)}"><input maxlength="30" placeholder="Ej. derecho +2" value="${esc(notaSel[e] && !NOTAS.includes(notaSel[e]) ? notaSel[e] : '')}"><button class="chip on">OK</button></form>`;
+    setTimeout(()=>document.querySelector(`[data-notaform="${CSS.escape(e)}"] input`)?.focus(), 30); return; }
   if(d.semdia){ const f = d.semdia;
     if(diaSemSel===f || f===hoyISO()){ diaSemSel = null; pintarGym(); return; }
     const l = estado.entrenos.filter(w=>w.fecha===f);
@@ -823,7 +832,8 @@ document.addEventListener('click', e => {
   if(d.abrir){ abierto = d.abrir==='__' ? null : d.abrir; guardadoEj = null; pintarGym(); return; }
   if(d.mas){ const v = valoresDe(d.ej); v[d.mas] = Math.max(d.mas==='reps'?1:0, Math.round((v[d.mas] + +d.n)*10)/10); pintarGym(); return; }
   if(d.guardaserie){ const v = valoresDe(d.guardaserie); recien = nuevoId(); guardadoEj = d.guardaserie;
-    estado.entrenos.push({id:recien, fecha:hoyISO(), ej:d.guardaserie, reps:v.reps, kg:v.kg, rut:rutActual()?.id, t:Date.now()});
+    const nota = notaSel[d.guardaserie]; delete notaSel[d.guardaserie];   // la nota vale solo para esta serie
+    estado.entrenos.push({id:recien, fecha:hoyISO(), ej:d.guardaserie, reps:v.reps, kg:v.kg, rut:rutActual()?.id, t:Date.now(), ...(nota ? { nota } : {})});
     const n = estado.entrenos.filter(w=>w.fecha===hoyISO() && w.ej===d.guardaserie).length;
     try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} empezarDescanso(); }
   else if(d.nuevarut){ const r = { id:nuevoId(), n:'Nueva rutina', ej:[] }; estado.rutinas.push(r); rutSel = r.id; editando = true; }
@@ -848,6 +858,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
+  if(f.dataset.notaform){ notaSel[f.dataset.notaform] = f.querySelector('input').value.trim(); pintarGym(); return; }
   if(f.id==='fFecha'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.fecha = $('mFecha').value; cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fRen'){ const n = $('mNom').value.trim(); if(!n){ $('mErr').textContent = 'Escribe un nombre'; return; }
     if(menuCtx.tipo==='tar'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.t = n; cerrarMenu(); guardar(); pintar(); return; }
@@ -939,6 +950,14 @@ function pintarMenu(renombrar){
   }
   if(renombrar) setTimeout(()=>{ const x = $('mNom'); x.focus(); x.select(); }, 60);
 }
+/* --- Notas de la serie (aproximación, al fallo...) --- */
+const NOTAS = ['Aproximación', 'Al fallo', 'Con ayuda', 'Dropset'];
+let notaSel = {};                 // nota elegida para la próxima serie de cada ejercicio
+function notasHtml(e){
+  const n = notaSel[e] || '', E = esc(e), otra = n && !NOTAS.includes(n);
+  return `<div class="notas">${NOTAS.map(x=>`<button class="chip ${n===x?'on':''}" data-nota="${esc(x)}" data-ej="${E}">${x}</button>`).join('')}
+    <button class="chip ${otra?'on':''}" data-notaotra="${E}">${otra ? '✎ '+esc(n) : '✎ Otra'}</button></div>`;
+}
 /* --- Mi semana de gym --- */
 let diaSemSel = null;            // día de la semana que se ha tocado
 function resumenDia(f){
@@ -975,7 +994,7 @@ function tiempoEntreno(l){ const ts = l.map(w=>w.t||0).filter(Boolean); if(!ts.l
 setInterval(()=>{ const x = $('eTiempo'); if(x) x.textContent = tiempoEntreno(seriesAbiertas()); }, 30000);
 /* --- Cronómetro de descanso --- */
 let finDescanso = 0, relojD = null;
-function empezarDescanso(){ finDescanso = Date.now() + (estado.descanso || 90)*1000; $('descanso').classList.remove('fin'); $('descanso').classList.add('on'); clearInterval(relojD); relojD = setInterval(tickDescanso, 250); tickDescanso(); }
+function empezarDescanso(){ finDescanso = Date.now() + (estado.descanso || 180)*1000; $('descanso').classList.remove('fin'); $('descanso').classList.add('on'); clearInterval(relojD); relojD = setInterval(tickDescanso, 250); tickDescanso(); }
 function tickDescanso(){ const s = Math.ceil((finDescanso - Date.now())/1000);
   if(s > 0){ $('dTiempo').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; return; }
   clearInterval(relojD); $('dTiempo').textContent = '¡A por la siguiente! 💪'; $('descanso').classList.add('fin');
@@ -983,7 +1002,7 @@ function tickDescanso(){ const s = Math.ceil((finDescanso - Date.now())/1000);
   setTimeout(()=>$('descanso').classList.remove('on'), 4000); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-desc]'); if(!b) return; const v = b.dataset.desc;
   if(v==='saltar'){ clearInterval(relojD); $('descanso').classList.remove('on'); return; }
-  finDescanso += (+v)*1000; estado.descanso = Math.min(600, Math.max(15, (estado.descanso || 90) + (+v))); guardar(); tickDescanso(); });
+  finDescanso += (+v)*1000; estado.descanso = Math.min(600, Math.max(15, (estado.descanso || 180) + (+v))); guardar(); tickDescanso(); });
 let tt; function aviso(t){ const x = $('toast'); x.textContent = t; x.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>x.classList.remove('on'), 1800); }
 function pintarRuts(){ const toca = rutHoy(); [...$('selRut').options].forEach((o,i)=>{ const x = rutPorId(o.value); if(x) o.textContent = x.n; }); }
 $('selRutP').addEventListener('change', e => { rutProg = e.target.value; abiertoP = null; pintarProgreso(); });
@@ -1017,7 +1036,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-4';
+const APP_VERSION = '2026-11-29-6';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
