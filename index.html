@@ -76,7 +76,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .del{background:none;border:0;color:var(--soft);font-size:22px;width:40px;height:44px;flex:none}
 .empty{color:var(--soft);padding:14px 2px;font-weight:700}
 .gymline{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 16px;margin-top:10px;border:0;width:100%;text-align:left;font-weight:800}
-.gymline span{margin-left:auto;color:var(--acc)}
+.gymline span{margin-left:auto;color:var(--acc);white-space:nowrap}
 /* --- calendario --- */
 .seg{display:inline-flex;background:var(--pl);border-radius:99px;padding:3px}
 .seg button{border:0;background:none;border-radius:99px;padding:6px 14px;font-weight:800;color:var(--plink);min-height:36px}
@@ -130,6 +130,39 @@ input::-webkit-date-and-time-value{text-align:left}
 .srow.nueva .n{color:var(--soft)}
 .srow.recien{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:99px;font-weight:800;opacity:0;transition:.25s;z-index:20;pointer-events:none;white-space:nowrap}
+.semana{display:flex;align-items:center;gap:10px;margin-top:14px;background:var(--pl);border-radius:18px;padding:12px 14px}
+.semana .ds{display:flex;gap:6px;flex:1;justify-content:space-between}
+.semana .d{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--plink);border:0;background:none;padding:4px 2px;border-radius:10px;min-width:30px}
+.semana .d.sel{background:var(--bg)}
+.viendo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 12px 12px 16px}
+.viendo small{display:block;font-size:12px;font-weight:800;opacity:.7}.viendo b{display:block;font-weight:900;font-size:17px}.viendo span{font-size:13px;font-weight:800;color:var(--acc)}
+.viendo button{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:44px;padding:0 14px;font-weight:900;white-space:nowrap}
+.resdia{background:var(--pl);border-radius:18px;padding:12px 14px;margin-top:8px;color:var(--ink);animation:in .2s ease}
+.resdia .rt{display:flex;justify-content:space-between;gap:8px}.resdia .rt b{font-weight:900}.resdia .rt span{font-weight:800;color:var(--acc)}
+.resdia .rn{margin:2px 0 6px;font-size:13px;font-weight:800;color:var(--plink)}
+.resdia .rej{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--bg);font-weight:700;font-size:14px}
+.resdia .rej span:last-child{white-space:nowrap;color:var(--plink);font-variant-numeric:tabular-nums}
+.semana .d i{width:22px;height:22px;border-radius:50%;border:2px solid var(--acc);display:block}
+.semana .d.on i{background:var(--acc)}.semana .d.hoy{color:var(--ink)}.semana .d.hoy i{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.semana .n{font-weight:900;font-size:13px;color:var(--plink);text-align:right;white-space:nowrap}.semana .n b{display:block;font-size:22px;color:var(--ink)}
+.crono{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--pl);color:var(--ink);border-radius:16px;padding:6px 6px 6px 14px}
+.crono > div{display:flex;align-items:baseline;gap:8px}
+.crono small{font-size:12px;font-weight:800;color:var(--plink)}
+.crono b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;order:-1}
+.crono button{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:40px;padding:0 14px;font-weight:900;font-size:14px}
+.crono.on b{color:var(--acc)}.crono.on button{background:color-mix(in srgb, currentColor 18%, transparent);color:inherit}
+.hoyent{background:var(--ink);color:var(--bg);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
+.hoyent .top{display:flex;justify-content:space-between;align-items:baseline;font-weight:900}
+.hoyent .top small{font-weight:800;color:var(--acc)}
+.hoyent .bar{background:color-mix(in srgb, currentColor 20%, transparent)}
+.hoyent .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.hoyent .nums b{display:block;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}.hoyent .nums small{font-size:12px;font-weight:800;opacity:.7}
+#descanso{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--acc);color:#fff;border-radius:20px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;z-index:22;transform:translateY(30px);opacity:0;pointer-events:none;transition:.25s}
+#descanso.on{opacity:1;transform:none;pointer-events:auto}
+#descanso .dz{font-size:22px}#descanso .dtx{flex:1;line-height:1.1}#descanso small{display:block;font-size:12px;font-weight:800;opacity:.85}
+#descanso b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+#descanso button{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:12px;min-height:44px;padding:0 12px;font-weight:900}
+#descanso.fin{background:var(--ink);color:var(--bg)}
 #deshacer{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-weight:800;z-index:21;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}
 #deshacer.on{opacity:1;transform:none;pointer-events:auto}#deshacer span{flex:1}
 #deshacer button{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:44px;padding:0 16px;font-weight:900}
@@ -156,6 +189,8 @@ input::-webkit-date-and-time-value{text-align:left}
 .dia.open .diah{margin-bottom:6px}.diah .fl{display:inline-block;font-style:normal;font-size:18px;color:var(--acc);margin-left:4px;transition:transform .2s}.dia.open .diah .fl{transform:rotate(90deg)}.diah b{font-weight:900}.diah span{font-size:13px;font-weight:800;color:var(--plink)}
 .tabla{display:grid;grid-template-columns:56px 1fr 1.4fr;row-gap:2px;font-weight:800;font-variant-numeric:tabular-nums}
 .tabla span{padding:6px 0;border-top:1px solid var(--bg)}.tabla .th{border:0;font-size:12px;color:var(--plink);padding-bottom:2px}
+.borradia{width:100%;margin-top:10px;border:0;background:none;color:var(--acc);font-weight:800;min-height:40px;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--acc)}
+.borradia.seguro{background:var(--acc);color:#fff}
 .tabla .n{color:var(--plink)}.tabla .top{color:var(--acc)}.tabla small{display:block;font-size:12px;color:var(--soft);font-weight:700}
 .big{width:100%;height:auto;display:block;background:var(--pl);color:var(--plink);border-radius:20px}
 #progLista .stats{margin:0 0 12px}
@@ -168,7 +203,10 @@ input::-webkit-date-and-time-value{text-align:left}
 .menu2 .mopt.rojo{background:none;box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}
 .menu2 .mopt.seguro{background:var(--acc);color:#fff}
 .menu2 .mopt:disabled{opacity:.4}
-.subh{margin:14px 0 0;font-size:13px;font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.resumen{display:grid;gap:12px;margin-top:10px}.resumen > div{display:grid;gap:12px}.resumen > div:empty{display:none}
+.resumen .recpago,.resumen .gymline{margin-top:0}
+#diaResT{margin-top:28px}
+.subh{margin:22px 0 0;font-size:13px;font-weight:900;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
 #login{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;place-items:center;padding:24px}
 #login.on{display:grid}#login form{width:100%;max-width:380px;display:grid;gap:10px;text-align:center}
 .addex{width:100%;border:2px dashed var(--line);background:none;border-radius:18px;min-height:52px;font-weight:800;color:var(--soft);margin-top:10px}
@@ -268,14 +306,15 @@ nav .plus svg{width:28px;height:28px}
     <div class="list" id="diaHab"></div>
     <p class="subh" id="diaTarT">Tareas</p>
     <div class="list" id="diaTar"></div>
-    <div class="list" id="diaPag"></div>
-    <div id="diaGym"></div>
+    <p class="subh" id="diaResT">Resumen del día</p>
+    <div class="resumen"><div id="diaPag"></div><div id="diaGym"></div></div>
   </section>
 
   <!-- ===== GYM ===== -->
   <section class="view" id="v-gym">
     <div class="row" style="justify-content:space-between"><h1>Gimnasio</h1><div class="seg"><button data-v="gym" class="on">Entreno</button><button data-v="prog" class="">Progreso</button></div></div>
     <p class="sub">Elige la rutina de hoy y apunta tus series.</p>
+    <div id="gymSemana"></div>
     <label class="lab" style="margin-top:16px">Rutina
       <div class="row"><select id="selRut" aria-label="Elegir rutina"></select><button class="dots" data-rutmenu="1" aria-label="Opciones de la rutina">⋯</button></div></label>
     <p class="note" id="rutTit" style="margin-top:6px"></p>
@@ -310,6 +349,8 @@ nav .plus svg{width:28px;height:28px}
   <button class="btn pink">Entrar</button>
   <button class="btn" data-crear="1" style="background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)">Crear cuenta</button>
 </form></div>
+<div id="descanso" role="timer" aria-live="off"><span class="dz">⏱</span><div class="dtx"><small>Descanso</small><b id="dTiempo">1:30</b></div>
+  <button data-desc="-15" aria-label="Quitar 15 segundos">−15</button><button data-desc="15" aria-label="Añadir 15 segundos">+15</button><button data-desc="saltar">Saltar</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="deshacer" role="status"><span></span><button data-deshacer="1">Deshacer</button></div>
 <!-- ===== BARRA INFERIOR ===== -->
@@ -491,7 +532,8 @@ function pintarCal(){
   const ag = (estado.agua||{})[sel];
   $('diaPag').innerHTML = (ag ? `<div class="recpago" style="border-color:var(--line)"><span style="font-size:18px">💧</span><span><b>${ag}</b> vaso${ag>1?'s':''} de agua</span></div>` : '') + (ps ? `<div class="recpago" style="border-color:var(--line)"><span style="font-size:18px">👟</span><span><b>${miles(ps)}</b> pasos</span>${ps >= (estado.metaPasos||10000) ? '<span class="money" style="color:var(--acc)">objetivo ✓</span>' : ''}</div>` : '') + pg.map(p=>`<div class="recpago"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Pago de <b>${esc(p.n)}</b></span><span class="money">${euros(p.importe)}</span></div>`).join('');
   const hechas = estado.entrenos.filter(w=>w.fecha===sel), rr = hechas.find(w=>w.rut && rutPorId(w.rut));
-  $('diaGym').innerHTML = hechas.length ? `<button class="gymline" data-go="prog">Gym${rr?' · '+esc(rutPorId(rr.rut).n):''}: ${hechas.length} serie${hechas.length>1?'s':''}<span>ver ›</span></button>` : '';
+  $('diaGym').innerHTML = hechas.length ? `<button class="gymline" data-go="prog">Gym${rr?' · '+esc(rutPorId(rr.rut).n):''}: ${hechas.length} serie${hechas.length>1?'s':''}${(()=>{ const t = (estado.sesiones||[]).filter(x=>x.fecha===sel).reduce((n,x)=>n+x.seg,0); return t ? ' · ⏱ '+duracionTxt(t) : ''; })()}<span>ver ›</span></button>` : '';
+  $('diaResT').style.display = ($('diaPag').innerHTML.trim() || $('diaGym').innerHTML.trim()) ? '' : 'none';
   const sf = estado.tareas.filter(x=>!x.fecha && !x.hecha);
   $('sinFecha').innerHTML = sf.map(filaTarea).join(''); $('cpBox').style.display = sf.length ? '' : 'none';
 }
@@ -512,9 +554,25 @@ function pintarGym(){
     $('gymNota').textContent = 'Los cambios se guardan solos. Pulsa «✓ Listo» al terminar.';
     return;
   }
+  // ---- MODO VER UN DÍA PASADO (al tocar un día de la semana)
+  if(diaSemSel){
+    pintarSemanaGym();
+    const l = estado.entrenos.filter(w=>w.fecha===diaSemSel), seg = (estado.sesiones||[]).filter(x=>x.fecha===diaSemSel).reduce((n,x)=>n+x.seg,0);
+    const ejs = [...new Set([...r.ej.filter(e=>l.some(w=>w.ej===e)), ...l.map(w=>w.ej)])];
+    const tit = (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaSemSel,{weekday:'long',day:'numeric',month:'short'}));
+    $('ejercicios').innerHTML = `<div class="viendo"><div><small>Estás viendo</small><b>${tit}</b><span>${l.length} serie${l.length>1?'s':''}${seg?' · ⏱ '+duracionTxt(seg):''}</span></div><button data-volverhoy="1">Volver a hoy</button></div>`
+      + ejs.map(e=>{ const sets = l.filter(w=>w.ej===e);
+        return `<div class="excard"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
+          <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('');
+    $('gymNota').textContent = '';
+    return;
+  }
   // ---- MODO NORMAL: apuntar series
   const abiertas = seriesAbiertas(), hechasHoy = estado.entrenos.filter(w=>w.fecha===hoyISO());
-  const banner = '';
+  pintarSemanaGym();
+  const c = estado.crono || {}, enMarcha = !!c.inicio, empezado = enMarcha || (c.acum||0) > 0;
+  const banner = `<div class="crono ${enMarcha?'on':''}"><div><small>${enMarcha ? 'entrenando' : empezado ? 'en pausa' : 'tiempo de entreno'}</small><b id="cTiempo">${relojTxt(cronoSeg())}</b></div>
+    <button data-crono="1">${enMarcha ? '⏸ Pausar' : empezado ? '▶ Seguir' : '▶ Empezar'}</button></div>`;
   $('ejercicios').innerHTML = banner + (r.ej.length ? r.ej.map((e,i)=>{
     const sets = seriesAbiertas().filter(w=>w.ej===e), v = valoresDe(e), open = abierto===e, E = esc(e);
     const ok = guardadoEj===e;
@@ -526,7 +584,7 @@ function pintarGym(){
         <button class="cerrar" data-abrir="__">Cerrar</button>`
       : `<button class="apuntar" data-abrir="${E}">+ Apuntar serie${sets.length?' '+(sets.length+1):''}</button>`}</div>`;
   }).join('') : `<div class="empty">Esta rutina no tiene ejercicios todavía.</div>`)
-    + (abiertas.length ? `<button class="btn pink" data-terminar="1" style="width:100%;min-height:54px;font-size:17px;margin-top:6px">✓ Terminar entreno (${abiertas.length} serie${abiertas.length>1?'s':''})</button>` : '');
+    + (abiertas.length || empezado ? `<button class="btn pink" data-terminar="1" style="width:100%;min-height:54px;font-size:17px;margin-top:6px">✓ Terminar entreno${abiertas.length ? ` (${abiertas.length} serie${abiertas.length>1?'s':''})` : ''}</button>` : '');
   $('gymNota').textContent = abiertas.length ? 'Cada serie se guarda al momento. Al acabar, toca «Terminar entreno» y la pantalla quedará limpia.' : '';
   recien = null;
   if(guardadoEj){ clearTimeout(tg); tg = setTimeout(()=>{ guardadoEj = null; pintarGym(); }, 1400); }
@@ -625,7 +683,8 @@ function pintarProgreso(){
       const op = diasAbiertos.has(e+'|'+f);
       return `<div class="dia ${op?'open':''}"><button class="diah" data-diap="${esc(e+'|'+f)}" aria-expanded="${op}"><b>${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</b><span style="white-space:nowrap">${l.length} serie${l.length>1?'s':''} <i class="fl">›</i></span></button>
         ${op ? `<div class="tabla"><span class="th">Serie</span><span class="th">Repes</span><span class="th">Kilos</span>
-        ${l.map((w,k)=>`<span class="n">${k+1}</span><span>${w.reps}</span><span class="${w.kg===top?'top':''}">${kgTxt(w.kg)} kg${w.nota?`<small>${esc(w.nota)}</small>`:''}</span>`).join('')}</div>` : ''}</div>`; }).join('')}`;
+        ${l.map((w,k)=>`<span class="n">${k+1}</span><span>${w.reps}</span><span class="${w.kg===top?'top':''}">${kgTxt(w.kg)} kg${w.nota?`<small>${esc(w.nota)}</small>`:''}</span>`).join('')}</div>
+        <button class="borradia" data-borradia="${f}">✕ Borrar el entreno de este día</button>` : ''}</div>`; }).join('')}`;
 }
 
 
@@ -701,12 +760,32 @@ document.addEventListener('click', e => {
   if(d.dia){ diaSel = new Date(d.dia+'T12:00'); pintarCal(); return; }
   if(d.mesp){ mesPag.setMonth(mesPag.getMonth()+ +d.mesp, 1); pintarPagos(); return; }
   if(d.deshacer){ if(papelera){ if(papelera.r){ estado.rutinas.splice(papelera.i, 0, papelera.r); rutSel = papelera.r.id; }
+      else if(papelera.series){ (estado.sesiones || (estado.sesiones=[])).push(...(papelera.sesiones||[])); estado.entrenos.push(...papelera.series); estado.entrenos.sort((x,y)=>(x.fecha+String(x.t||0)).localeCompare(y.fecha+String(y.t||0))); }
       else if(papelera.habito){ estado.habitos.splice(papelera.i, 0, papelera.habito); }
       else if(papelera.tarea){ estado.tareas.splice(papelera.i, 0, papelera.tarea); }
       else if(papelera.ej){ const r = rutPorId(papelera.rut); if(r) r.ej.splice(papelera.i, 0, papelera.ej); }
       papelera = null; guardar(); pintar(); } $('deshacer').classList.remove('on'); return; }
-  if(d.terminar){ const n = seriesAbiertas().length; estado.finEntreno = { fecha:hoyISO(), t:Date.now() }; aviso(`✓ Entreno guardado en el calendario (${n} serie${n>1?'s':''})`); abierto = null; valores = {}; guardar(); pintar(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(d.terminar){ clearInterval(relojD); $('descanso').classList.remove('on'); const n = seriesAbiertas().length, seg = cronoSeg();
+    if(seg > 0) (estado.sesiones || (estado.sesiones = [])).push({ fecha:hoyISO(), rut:rutActual()?.id, seg:Math.round(seg) });
+    estado.crono = { inicio:null, acum:0 };
+    estado.finEntreno = { fecha:hoyISO(), t:Date.now() };
+    aviso(`✓ Entreno guardado${n ? ` · ${n} serie${n>1?'s':''}` : ''}${seg > 0 ? ` · ${duracionTxt(seg)}` : ''}`); abierto = null; valores = {}; guardar(); pintar(); window.scrollTo({top:0,behavior:'smooth'}); return; }
   if(d.verhoy){ diaSel = new Date(); refCal = new Date(); pintarCal(); ir('cal'); return; }
+  if(d.semdia){ const f = d.semdia;
+    if(diaSemSel===f || f===hoyISO()){ diaSemSel = null; pintarGym(); return; }
+    const l = estado.entrenos.filter(w=>w.fecha===f);
+    if(!l.length){ aviso('Ese día no entrenaste 😴'); return; }
+    diaSemSel = f; const r = l.find(w=>w.rut && rutPorId(w.rut)); if(r) rutSel = r.rut; abierto = null;
+    pintarGym(); return; }
+  if(d.volverhoy){ diaSemSel = null; pintarGym(); return; }
+  if(d.borradia){
+    if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = '¿Seguro? Toca otra vez para borrarlo todo';
+      setTimeout(()=>{ if(b.isConnected && b.classList.contains('seguro')){ b.classList.remove('seguro'); b.textContent = '✕ Borrar el entreno de este día'; } }, 4000); return; }
+    const quitadas = estado.entrenos.filter(w=>w.fecha===d.borradia);
+    const sesQ = (estado.sesiones||[]).filter(x=>x.fecha===d.borradia); estado.sesiones = (estado.sesiones||[]).filter(x=>x.fecha!==d.borradia);
+    papelera = { series: quitadas, sesiones: sesQ }; mostrarDeshacer(`Entreno borrado (${quitadas.length} serie${quitadas.length>1?'s':''})`);
+    estado.entrenos = estado.entrenos.filter(w=>w.fecha!==d.borradia);
+    guardar(); pintar(); return; }
   if(d.diap){ diasAbiertos.has(d.diap) ? diasAbiertos.delete(d.diap) : diasAbiertos.add(d.diap); pintarProgreso(); return; }
   if(d.pej){ abiertoP = abiertoP===d.pej ? null : d.pej; pintarProgreso(); return; }
   if(d.ejmenu!==undefined){ abrirMenu({ tipo:'ej', i:+d.ejmenu }); return; }
@@ -746,7 +825,7 @@ document.addEventListener('click', e => {
   if(d.guardaserie){ const v = valoresDe(d.guardaserie); recien = nuevoId(); guardadoEj = d.guardaserie;
     estado.entrenos.push({id:recien, fecha:hoyISO(), ej:d.guardaserie, reps:v.reps, kg:v.kg, rut:rutActual()?.id, t:Date.now()});
     const n = estado.entrenos.filter(w=>w.fecha===hoyISO() && w.ej===d.guardaserie).length;
-    try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} }
+    try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} empezarDescanso(); }
   else if(d.nuevarut){ const r = { id:nuevoId(), n:'Nueva rutina', ej:[] }; estado.rutinas.push(r); rutSel = r.id; editando = true; }
   else if(d.addex){ const r = rutActual(); if(!r) return; r.ej.push('Ejercicio nuevo'); editando = true; guardar(); pintarGym();
     setTimeout(()=>{ const l = document.querySelectorAll('[data-ejnombre]'); const x = l[l.length-1]; if(x){ x.focus(); x.select(); } },50); return; }
@@ -860,6 +939,51 @@ function pintarMenu(renombrar){
   }
   if(renombrar) setTimeout(()=>{ const x = $('mNom'); x.focus(); x.select(); }, 60);
 }
+/* --- Mi semana de gym --- */
+let diaSemSel = null;            // día de la semana que se ha tocado
+function resumenDia(f){
+  if(!f) return '';
+  const l = estado.entrenos.filter(w=>w.fecha===f), tit = (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}));
+  if(!l.length) return `<div class="resdia"><b>${tit}</b><p class="note" style="margin:4px 0 0">Ese día no entrenaste. 😴</p></div>`;
+  const r = l.find(w=>w.rut && rutPorId(w.rut)), seg = (estado.sesiones||[]).filter(x=>x.fecha===f).reduce((n,x)=>n+x.seg,0);
+  const ejs = [...new Set(l.map(w=>w.ej))];
+  return `<div class="resdia"><div class="rt"><b>${tit}</b><span>${r?esc(rutPorId(r.rut).n):''}</span></div>
+    <p class="rn">${l.length} serie${l.length>1?'s':''}${seg?' · ⏱ '+duracionTxt(seg):''} · ${miles(l.reduce((n,w)=>n+w.reps*w.kg,0))} kg movidos</p>
+    ${ejs.map(e=>{ const s = l.filter(w=>w.ej===e); return `<div class="rej"><span>${esc(e)}</span><span>${s.length} × · máx ${kgTxt(Math.max(...s.map(w=>w.kg)))} kg</span></div>`; }).join('')}</div>`;
+}
+function pintarSemanaGym(){
+  const hoy = new Date(), lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay()+6)%7));
+  let n = 0, html = '';
+  ['L','M','X','J','V','S','D'].forEach((l,i)=>{ const d = new Date(lun); d.setDate(lun.getDate()+i); const f = iso(d);
+    const on = estado.entrenos.some(w=>w.fecha===f); if(on) n++;
+    html += `<button class="d ${on?'on':''} ${f===hoyISO()?'hoy':''} ${f===diaSemSel?'sel':''}" data-semdia="${f}" aria-label="${fechaBonita(f,{weekday:'long',day:'numeric'})}"><i></i>${l}</button>`; });
+  $('gymSemana').innerHTML = `<div class="semana"><div class="ds">${html}</div><div class="n"><b>${n}</b>entreno${n===1?'':'s'}<br>esta semana</div></div>`;
+
+}
+/* --- Tiempo de entreno (desde la primera serie de hoy) --- */
+/* --- Cronómetro del entreno (lo pones en marcha tú) --- */
+function cronoSeg(){ const c = estado.crono || {}; return (c.acum||0) + (c.inicio ? (Date.now()-c.inicio)/1000 : 0); }
+function relojTxt(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; const p = n => String(n).padStart(2,'0'); return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`; }
+function duracionTxt(s){ if(s < 60) return `${Math.round(s)} s`; const m = Math.round(s/60); return m < 60 ? `${m} min` : `${Math.floor(m/60)} h ${m%60} min`; }
+setInterval(()=>{ const x = $('cTiempo'); if(x && estado.crono && estado.crono.inicio) x.textContent = relojTxt(cronoSeg()); }, 1000);
+document.addEventListener('click', e => { if(!e.target.closest('[data-crono]')) return;
+  const c = estado.crono || (estado.crono = { inicio:null, acum:0 });
+  if(c.inicio){ c.acum = cronoSeg(); c.inicio = null; } else c.inicio = Date.now();
+  guardar(); pintarGym(); });
+function tiempoEntreno(l){ const ts = l.map(w=>w.t||0).filter(Boolean); if(!ts.length) return '0 min';
+  const m = Math.max(0, Math.round((Date.now() - Math.min(...ts))/60000)); return m < 60 ? `${m} min` : `${Math.floor(m/60)} h ${m%60}`; }
+setInterval(()=>{ const x = $('eTiempo'); if(x) x.textContent = tiempoEntreno(seriesAbiertas()); }, 30000);
+/* --- Cronómetro de descanso --- */
+let finDescanso = 0, relojD = null;
+function empezarDescanso(){ finDescanso = Date.now() + (estado.descanso || 90)*1000; $('descanso').classList.remove('fin'); $('descanso').classList.add('on'); clearInterval(relojD); relojD = setInterval(tickDescanso, 250); tickDescanso(); }
+function tickDescanso(){ const s = Math.ceil((finDescanso - Date.now())/1000);
+  if(s > 0){ $('dTiempo').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; return; }
+  clearInterval(relojD); $('dTiempo').textContent = '¡A por la siguiente! 💪'; $('descanso').classList.add('fin');
+  try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
+  setTimeout(()=>$('descanso').classList.remove('on'), 4000); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-desc]'); if(!b) return; const v = b.dataset.desc;
+  if(v==='saltar'){ clearInterval(relojD); $('descanso').classList.remove('on'); return; }
+  finDescanso += (+v)*1000; estado.descanso = Math.min(600, Math.max(15, (estado.descanso || 90) + (+v))); guardar(); tickDescanso(); });
 let tt; function aviso(t){ const x = $('toast'); x.textContent = t; x.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>x.classList.remove('on'), 1800); }
 function pintarRuts(){ const toca = rutHoy(); [...$('selRut').options].forEach((o,i)=>{ const x = rutPorId(o.value); if(x) o.textContent = x.n; }); }
 $('selRutP').addEventListener('change', e => { rutProg = e.target.value; abiertoP = null; pintarProgreso(); });
@@ -869,7 +993,7 @@ document.addEventListener('input', e => { const t = e.target; if(!t.classList ||
   const n = parseFloat(t.value.replace(',', '.')); if(!isNaN(n) && n >= 0) valoresDe(t.dataset.ej)[t.dataset.val] = t.dataset.val==='reps' ? Math.round(n) : Math.round(n*100)/100; });
 document.addEventListener('focusin', e => { if(e.target.classList && e.target.classList.contains('num')) setTimeout(()=>e.target.select(), 0); });
 $('selRut').addEventListener('change', e => {
-  rutSel = e.target.value; abierto = null; pintarGym();
+  rutSel = e.target.value; abierto = null; diaSemSel = null; pintarGym();
 });
 document.addEventListener('change', e => { if(e.target.id==='aDia'){ rutSel = e.target.value; const v = $('aTxt').value; formAdd(); $('aTxt').value = v; pintarGym(); } });
 document.addEventListener('keydown', e => { if(e.key==='Escape'){ abrirHoja(false); cerrarMenu(); } });
