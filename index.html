@@ -1005,8 +1005,12 @@ const RANGOS_INI = {   // rangos recomendados para ganar músculo: compuestos m�
   'Jalón al pecho':'8-12', 'Pullover':'10-15', 'Remo unilateral':'8-12', 'Remo en polea':'8-12', 'hiperextensiones':'10-15',
   'Face pull cuerda en polea':'12-20', 'Face pull':'12-20', 'Curl inclinado mancuernas':'10-15',
   'Prensa':'8-12', 'Goblet squat':'10-15', 'Extensión de cuádriceps':'12-15', 'Gemelo de pie o máquina':'12-20',
-  'Press de banca':'6-10', 'Press inclinado':'8-12', 'Aperturas':'12-15', 'Elevaciones laterales':'12-20', 'Extensión tríceps polea':'10-15' };
-function rangoDe(e){ const t = (estado.rangos||{})[e] ?? RANGOS_INI[e]; const m = /^(\d+)\s*-\s*(\d+)$/.exec(t||''); return m ? { min:+m[1], max:+m[2], txt:`${m[1]}-${m[2]}` } : null; }
+  'Press de banca':'6-10', 'Press inclinado':'8-12', 'Aperturas':'12-15', 'Elevaciones laterales':'12-20', 'Extensión tríceps polea':'10-15',
+  'Press en máquina':'8-12', 'Press de hombro':'8-12', 'Press militar':'6-10', 'Fondos':'8-12', 'Sentadilla':'6-10' };
+// busca el rango sin fijarse en mayúsculas ni tildes ("Press en maquina" = "Press en máquina")
+const normal = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const rangoBase = e => RANGOS_INI[e] ?? Object.entries(RANGOS_INI).find(([k])=>normal(k)===normal(e))?.[1];
+function rangoDe(e){ const t = (estado.rangos||{})[e] ?? rangoBase(e); const m = /^(\d+)\s*-\s*(\d+)$/.exec(t||''); return m ? { min:+m[1], max:+m[2], txt:`${m[1]}-${m[2]}` } : null; }
 function rangoTxt(e){ const r = rangoDe(e); return r ? `<p class="rango">🎯 ${r.txt} repes</p>` : ''; }
 const salto = kg => kg >= 20 ? 2.5 : kg >= 8 ? 1 : 0.5;     // cuánto subir según el peso
 function consejo(e){
@@ -1115,7 +1119,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-18';
+const APP_VERSION = '2026-11-29-19';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
