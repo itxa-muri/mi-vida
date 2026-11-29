@@ -359,6 +359,7 @@ nav .plus svg{width:28px;height:28px}
     <div class="row" style="justify-content:space-between"><h1>Gimnasio</h1><div class="seg"><button data-v="gym" class="">Entreno</button><button data-v="prog" class="on">Progreso</button></div></div>
     <p class="sub">Elige rutina y ejercicio para ver cómo vas.</p>
     <label class="lab" style="margin-top:16px">Rutina<select id="selRutP" class="bigsel" aria-label="Elegir rutina"></select></label>
+    <div id="rutTiempo"></div>
     <label class="lab" style="margin-top:10px">Ejercicio<select id="selEjP" class="bigsel" aria-label="Elegir ejercicio"></select></label>
     <div id="progLista" style="margin-top:18px"></div>
   </section>
@@ -693,6 +694,9 @@ function pintarProgreso(){
   if(!grupos.some(g=>g.id===rutProg)){ const u = [...estado.entrenos].reverse().find(w=>w.rut && grupos.some(g=>g.id===w.rut)); rutProg = u ? u.rut : grupos[0]?.id; }
   $('selRutP').innerHTML = grupos.map(g=>`<option value="${g.id}" ${g.id===rutProg?'selected':''}>${esc(g.n)}</option>`).join('');
   const g = grupos.find(x=>x.id===rutProg);
+  // tiempo de la rutina entera (no de un ejercicio): último entreno y media
+  const ses = (estado.sesiones||[]).filter(x=>x.rut===rutProg && x.seg>0).sort((a,b)=>a.fecha<b.fecha?-1:1);
+  $('rutTiempo').innerHTML = ses.length ? `<p class="sub" style="margin:8px 2px 0;font-weight:800;color:var(--plink)">⏱ Último entreno: ${duracionTxt(ses.at(-1).seg)}</p>` : '';
   if(!g || !g.ej.length){ $('selEjP').innerHTML = ''; $('progLista').innerHTML = `<div class="empty">Esta rutina no tiene ejercicios.</div>`; return; }
   if(!g.ej.includes(abiertoP)) abiertoP = g.ej.find(e=>porDia(e).length) || g.ej[0];
   $('selEjP').innerHTML = g.ej.map(e=>`<option ${e===abiertoP?'selected':''}>${esc(e)}</option>`).join('');
@@ -711,7 +715,7 @@ function pintarProgreso(){
     <h2>Últimos días</h2>
     ${dias.map(f=>{ const l = estado.entrenos.filter(w=>w.ej===e && w.fecha===f), top = Math.max(...l.map(w=>w.kg));
       const op = diasAbiertos.has(e+'|'+f);
-      return `<div class="dia ${op?'open':''}"><button class="diah" data-diap="${esc(e+'|'+f)}" aria-expanded="${op}"><b>${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</b><span style="white-space:nowrap">${l.length} serie${l.length>1?'s':''}${(()=>{ const t = (estado.sesiones||[]).filter(x=>x.fecha===f).reduce((n,x)=>n+x.seg,0); return t ? ' · ⏱ '+duracionTxt(t) : ''; })()} <i class="fl">›</i></span></button>
+      return `<div class="dia ${op?'open':''}"><button class="diah" data-diap="${esc(e+'|'+f)}" aria-expanded="${op}"><b>${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</b><span style="white-space:nowrap">${l.length} serie${l.length>1?'s':''} <i class="fl">›</i></span></button>
         ${op ? `<div class="tabla"><span class="th">Serie</span><span class="th">Repes</span><span class="th">Kilos</span>
         ${l.map((w,k)=>`<span class="n">${k+1}</span><span>${w.reps}</span><span class="${w.kg===top?'top':''}">${kgTxt(w.kg)} kg${w.nota?`<small>${esc(w.nota)}</small>`:''}</span>`).join('')}</div>
         <button class="borradia" data-borradia="${f}">✕ Borrar el entreno de este día</button>` : ''}</div>`; }).join('')}
@@ -1048,7 +1052,7 @@ function pintarSemanaGym(){
 /* --- Cronómetro del entreno (lo pones en marcha tú) --- */
 function cronoSeg(){ const c = estado.crono || {}; return (c.acum||0) + (c.inicio ? (Date.now()-c.inicio)/1000 : 0); }
 function relojTxt(s){ s = Math.floor(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; const p = n => String(n).padStart(2,'0'); return h ? `${h}:${p(m)}:${p(x)}` : `${p(m)}:${p(x)}`; }
-function duracionTxt(s){ if(s < 60) return `${Math.round(s)} s`; const m = Math.round(s/60); return m < 60 ? `${m} min` : `${Math.floor(m/60)} h ${m%60} min`; }
+function duracionTxt(s){ if(s < 60) return `${Math.round(s)} s`; const m = Math.round(s/60); return m < 60 ? `${m} min` : `${Math.floor(m/60)} h` + (m%60 ? ` ${m%60} min` : ''); }
 setInterval(()=>{ const x = $('cTiempo'); if(x && estado.crono && estado.crono.inicio) x.textContent = relojTxt(cronoSeg()); }, 1000);
 document.addEventListener('click', e => { if(!e.target.closest('[data-crono]')) return;
   const c = estado.crono || (estado.crono = { inicio:null, acum:0 });
@@ -1101,7 +1105,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-12';
+const APP_VERSION = '2026-11-29-14';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
