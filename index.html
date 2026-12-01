@@ -1216,7 +1216,10 @@ function pasosDeEnlace(){
 }
 // Pagos que Itxaso pidió dejar ya apuntados (solo se añaden una vez)
 function precargar(){ arreglarRutinas();
-  estado.habitos.forEach(h => { if(!h.desde) h.desde = '2026-12-01'; });   // hábitos de antes: cuentan desde este día
+  // cada hábito cuenta desde el primer día que lo marcaste (o desde el 1-dic-2026 si es de antes y nunca lo marcaste)
+  const fechas = Object.keys(estado.registroHab).sort();
+  estado.habitos.forEach(h => { const primero = fechas.find(f => estado.registroHab[f].includes(h.id));
+    if(!h.desde) h.desde = '2026-12-01'; if(primero && primero < h.desde) h.desde = primero; });
 }
 
 precargar();
@@ -1226,7 +1229,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-14';
+const APP_VERSION = '2026-12-01-15';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
