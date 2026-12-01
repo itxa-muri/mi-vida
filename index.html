@@ -497,7 +497,8 @@ function rutHoy(){                // la rutina que "toca": la siguiente a la úl
 }
 const rutActual = () => rutPorId(rutSel) || rutHoy();
 const corteHoy = () => (estado.finEntreno && estado.finEntreno.fecha===hoyISO()) ? estado.finEntreno.t : -1;
-const seriesAbiertas = () => estado.entrenos.filter(w=>w.fecha===hoyISO() && (w.t||0) > corteHoy());
+const fechaGym = () => diaApuntar || hoyISO();   // hoy, o el día pasado que has elegido
+const seriesAbiertas = () => diaApuntar ? estado.entrenos.filter(w=>w.fecha===diaApuntar) : estado.entrenos.filter(w=>w.fecha===hoyISO() && (w.t||0) > corteHoy());
 function ultimaSerie(ej){ const l = estado.entrenos.filter(w=>w.ej===ej); return l.length ? l.at(-1) : null; }
 function valoresDe(ej){ if(!valores[ej]){ const u = ultimaSerie(ej); valores[ej] = { reps: u ? u.reps : 10, kg: u ? u.kg : 0 }; } return valores[ej]; }
 function filaHabito(h, f){
@@ -598,9 +599,11 @@ function pintarGym(){
     const ejs = [...new Set([...r.ej.filter(e=>l.some(w=>w.ej===e)), ...l.map(w=>w.ej)])];
     const tit = (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaSemSel,{weekday:'long',day:'numeric',month:'short'}));
     $('ejercicios').innerHTML = `<h2 style="margin:6px 0 0">${tit}</h2>${seg ? `<p class="rango" style="margin:-2px 0 4px">${duracionTxt(seg)} de entreno</p>` : ''}`
+      + (l.length ? '' : `<div class="empty" style="margin-top:10px">${diaSemSel > hoyISO() ? 'Este día aún no ha llegado 🗓️' : 'Este día no entrenaste 😴'}</div>`)
       + ejs.map(e=>{ const sets = l.filter(w=>w.ej===e);
         return `<div class="excard"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
           <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('');
+    if(diaSemSel < hoyISO()) $('ejercicios').innerHTML += `<button class="apuntar" data-apuntaren="${diaSemSel}" style="margin-top:4px;background:var(--pl)">+ Añadir series a este día</button>`;
     $('gymNota').textContent = '';
     return;
   }
@@ -608,7 +611,7 @@ function pintarGym(){
   const abiertas = seriesAbiertas(), hechasHoy = estado.entrenos.filter(w=>w.fecha===hoyISO());
   pintarSemanaGym();
   const c = estado.crono || {}, enMarcha = !!c.inicio, empezado = enMarcha || (c.acum||0) > 0;
-  const banner = `<div class="crono ${enMarcha?'on':''}"><div><small>${enMarcha ? 'entrenando' : empezado ? 'en pausa' : 'tiempo de entreno'}</small><b id="cTiempo">${relojTxt(cronoSeg())}</b></div>
+  const banner = diaApuntar ? `<h2 style="margin:6px 0 0">${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaApuntar,{weekday:'long',day:'numeric',month:'short'}))}</h2><p class="rango" style="margin:-2px 0 6px">Apuntando series en este día</p>` : `<div class="crono ${enMarcha?'on':''}"><div><small>${enMarcha ? 'entrenando' : empezado ? 'en pausa' : 'tiempo de entreno'}</small><b id="cTiempo">${relojTxt(cronoSeg())}</b></div>
     <button data-crono="1">${enMarcha ? '⏸ Pausar' : empezado ? '▶ Seguir' : '▶ Empezar'}</button></div>`;
   $('ejercicios').innerHTML = banner + (r.ej.length ? r.ej.map((e,i)=>{
     const sets = seriesAbiertas().filter(w=>w.ej===e), v = valoresDe(e), open = abierto===e, E = esc(e);
@@ -623,8 +626,9 @@ function pintarGym(){
         <button class="cerrar" data-abrir="__">Cerrar</button>`
       : `<button class="apuntar" data-abrir="${E}">+ Apuntar serie${sets.length?' '+(sets.length+1):''}</button>`}</div>`;
   }).join('') : `<div class="empty">Esta rutina no tiene ejercicios todavía.</div>`)
-    + (abiertas.length || empezado ? `<button class="btn pink" data-terminar="1" style="width:100%;min-height:54px;font-size:17px;margin-top:6px">✓ Terminar entreno${abiertas.length ? ` (${abiertas.length} serie${abiertas.length>1?'s':''})` : ''}</button>` : '');
-  $('gymNota').textContent = abiertas.length ? 'Cada serie se guarda al momento. Al acabar, toca «Terminar entreno» y la pantalla quedará limpia.' : '';
+    + (diaApuntar ? `<button class="btn pink" data-volverhoy="1" style="width:100%;min-height:54px;font-size:17px;margin-top:6px">✓ Listo, volver a hoy</button>`
+      : abiertas.length || empezado ? `<button class="btn pink" data-terminar="1" style="width:100%;min-height:54px;font-size:17px;margin-top:6px">✓ Terminar entreno${abiertas.length ? ` (${abiertas.length} serie${abiertas.length>1?'s':''})` : ''}</button>` : '');
+  $('gymNota').textContent = diaApuntar ? '' : abiertas.length ? 'Cada serie se guarda al momento. Al acabar, toca «Terminar entreno» y la pantalla quedará limpia.' : '';
   recien = null;
   if(guardadoEj){ clearTimeout(tg); tg = setTimeout(()=>{ guardadoEj = null; pintarGym(); }, 1400); }
 }
@@ -825,17 +829,20 @@ document.addEventListener('click', e => {
   if(d.semdia){ const f = d.semdia;
     // hoy: si ya terminaste el entreno, se ve igual que un día pasado; si no, vuelves a apuntar
     const hoyTerminado = f===hoyISO() && estado.entrenos.some(w=>w.fecha===f && (w.t||0) <= corteHoy());
-    if(diaSemSel===f || (f===hoyISO() && !hoyTerminado)){ diaSemSel = null; semGym = 0; pintarGym(); return; }
+    if(diaSemSel===f || diaApuntar===f || (f===hoyISO() && !hoyTerminado)){ diaSemSel = null; diaApuntar = null; semGym = 0; pintarGym(); return; }
     const l = estado.entrenos.filter(w=>w.fecha===f);
-    if(!l.length){ aviso('Ese día no entrenaste 😴'); return; }
+    // día pasado sin entreno: se abre vacío para apuntar series en ese día
+    if(!l.length && f < hoyISO()){ diaApuntar = f; diaSemSel = null; abierto = null; pintarGym(); return; }
+    diaApuntar = null;
     diaSemSel = f; const r = l.find(w=>w.rut && rutPorId(w.rut)); if(r) rutSel = r.rut; abierto = null;
     pintarGym(); return; }
   if(d.gymdia){ const f = d.gymdia, lunDe = x => { const z = new Date(x+'T12:00:00'); z.setDate(z.getDate()-((z.getDay()+6)%7)); return z; };
-    semGym = Math.round((lunDe(f) - lunDe(hoyISO())) / (7*864e5)); diaSemSel = f;
+    semGym = Math.round((lunDe(f) - lunDe(hoyISO())) / (7*864e5)); diaSemSel = f; diaApuntar = null;
     const r = estado.entrenos.find(w=>w.fecha===f && w.rut && rutPorId(w.rut)); if(r) rutSel = r.rut; abierto = null;
     pintarGym(); ir('gym'); return; }
-  if(d.volverhoy){ diaSemSel = null; semGym = 0; pintarGym(); return; }
-  if(d.semg){ if(b.disabled) return; semGym = Math.min(0, semGym + +d.semg); diaSemSel = null; pintarGym(); return; }
+  if(d.volverhoy){ diaSemSel = null; diaApuntar = null; semGym = 0; pintarGym(); return; }
+  if(d.apuntaren){ diaApuntar = d.apuntaren; diaSemSel = null; abierto = null; pintarGym(); return; }
+  if(d.semg){ if(b.disabled) return; semGym = Math.min(0, semGym + +d.semg); diaSemSel = null; diaApuntar = null; pintarGym(); return; }
   if(d.borradia){
     if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = '¿Seguro? Toca otra vez para borrarlo todo';
       setTimeout(()=>{ if(b.isConnected && b.classList.contains('seguro')){ b.classList.remove('seguro'); b.textContent = '✕ Borrar el entreno de este día'; } }, 4000); return; }
@@ -888,9 +895,9 @@ document.addEventListener('click', e => {
   if(d.mas){ const v = valoresDe(d.ej); v[d.mas] = Math.max(d.mas==='reps'?1:0, Math.round((v[d.mas] + +d.n)*10)/10); pintarGym(); return; }
   if(d.guardaserie){ const v = valoresDe(d.guardaserie); recien = nuevoId(); guardadoEj = d.guardaserie;
     const nota = notaSel[d.guardaserie]; delete notaSel[d.guardaserie];   // la nota vale solo para esta serie
-    estado.entrenos.push({id:recien, fecha:hoyISO(), ej:d.guardaserie, reps:v.reps, kg:v.kg, rut:rutActual()?.id, t:Date.now(), ...(nota ? { nota } : {})});
-    const n = estado.entrenos.filter(w=>w.fecha===hoyISO() && w.ej===d.guardaserie).length;
-    try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} empezarDescanso(); }
+    estado.entrenos.push({id:recien, fecha:fechaGym(), ej:d.guardaserie, reps:v.reps, kg:v.kg, rut:rutActual()?.id, t:Date.now(), ...(nota ? { nota } : {})});
+    const n = estado.entrenos.filter(w=>w.fecha===fechaGym() && w.ej===d.guardaserie).length;
+    try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} if(!diaApuntar) empezarDescanso(); }
   else if(d.nuevarut){ const r = { id:nuevoId(), n:'Nueva rutina', ej:[] }; estado.rutinas.push(r); rutSel = r.id; editando = true; }
   else if(d.addex){ const r = rutActual(); if(!r) return; r.ej.push('Ejercicio nuevo'); editando = true; guardar(); pintarGym();
     setTimeout(()=>{ const l = document.querySelectorAll('[data-ejnombre]'); const x = l[l.length-1]; if(x){ x.focus(); x.select(); } },50); return; }
@@ -946,7 +953,7 @@ document.addEventListener('submit', e => {
       if(!r){ r = { id:nuevoId(), n:'Rutina 1', ej:[] }; estado.rutinas.push(r); }
       r.ej.push(txt); rutSel = r.id; }
     else if(tipoAdd==='serie'){ if(!$('aEj')) return; const r=+$('aReps').value, k=$('aKg').value;
-      if(!r || k==='') return err('Pon repeticiones y kilos'); estado.entrenos.push({id:nuevoId(), fecha:hoyISO(), ej:$('aEj').value, reps:r, kg:+k, rut:rutActual()?.id, t:Date.now()}); }
+      if(!r || k==='') return err('Pon repeticiones y kilos'); estado.entrenos.push({id:nuevoId(), fecha:fechaGym(), ej:$('aEj').value, reps:r, kg:+k, rut:rutActual()?.id, t:Date.now()}); }
     guardar(); pintar(); abrirHoja(false); return;
   }
 
@@ -1029,7 +1036,7 @@ function rangoTxt(e){ const r = rangoDe(e); return r ? `<p class="rango">🎯 ${
 const salto = kg => kg >= 20 ? 2.5 : kg >= 8 ? 1 : 0.5;     // cuánto subir según el peso
 function consejo(e){
   const r = rangoDe(e); if(!r) return null;
-  const pasadas = estado.entrenos.filter(w=>w.ej===e && w.fecha<hoyISO() && !/aproximaci/i.test(w.nota||''));
+  const pasadas = estado.entrenos.filter(w=>w.ej===e && w.fecha<fechaGym() && !/aproximaci/i.test(w.nota||''));
   if(!pasadas.length) return null;
   const f = pasadas.map(w=>w.fecha).sort().at(-1), l = pasadas.filter(w=>w.fecha===f);
   const top = Math.max(...l.map(w=>w.kg)), conTop = l.filter(w=>w.kg===top);
@@ -1052,6 +1059,7 @@ function notasHtml(e){
 }
 /* --- Mi semana de gym --- */
 let diaSemSel = null;            // día de la semana que se ha tocado
+let diaApuntar = null;           // día pasado en el que estás apuntando series (si se te olvidó)
 function resumenDia(f){
   if(!f) return '';
   const l = estado.entrenos.filter(w=>w.fecha===f), tit = (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}));
@@ -1071,7 +1079,7 @@ function pintarSemanaGym(){
   let n = 0, html = '';
   ['L','M','X','J','V','S','D'].forEach((l,i)=>{ const d = new Date(lun); d.setDate(lun.getDate()+i); const f = iso(d);
     const on = estado.entrenos.some(w=>w.fecha===f); if(on) n++;
-    html += `<button class="d ${on?'on':''} ${f===hoyISO()?'hoy':''} ${f===diaSemSel?'sel':''}" data-semdia="${f}" aria-label="${fechaBonita(f,{weekday:'long',day:'numeric'})}"><i></i>${l}</button>`; });
+    html += `<button class="d ${on?'on':''} ${f===hoyISO()?'hoy':''} ${f===diaSemSel||f===diaApuntar?'sel':''}" data-semdia="${f}" aria-label="${fechaBonita(f,{weekday:'long',day:'numeric'})}"><i></i>${l}</button>`; });
   $('gymSemana').innerHTML = `<div class="calhead semhead"><button class="arrow" data-semg="-1" aria-label="Semana anterior">‹</button><b>${titulo}</b><button class="arrow" data-semg="1" ${semGym>=0?'disabled':''} aria-label="Semana siguiente">›</button></div>
     <div class="semana"><div class="ds">${html}</div><div class="n"><b>${n}</b>entreno${n===1?'':'s'}<br>${semGym===0?'esta semana':'esa semana'}</div></div>`;
 
@@ -1133,7 +1141,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-2';
+const APP_VERSION = '2026-12-01-4';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
