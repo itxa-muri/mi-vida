@@ -264,6 +264,9 @@ nav .plus svg{width:28px;height:28px}
 .psem button:disabled{opacity:.3}
 .psem b{font-size:16px}
 .pgraf{width:100%;height:auto;display:block;margin:6px 0 2px}
+.pdet{background:var(--pl);color:var(--plink);border-radius:16px;padding:10px 16px;font-weight:800;min-height:62px;display:flex;flex-direction:column;justify-content:center}
+.pdet small{font-size:13px;font-weight:700}.pdet b{font-size:26px;color:var(--ink)}
+.pdet.vacio{align-items:center;font-size:14px;font-weight:700;opacity:.8}
 .pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
 .pstats div{background:var(--pl);color:var(--plink);border-radius:18px;padding:16px 8px;text-align:center}
 .pstats b{display:block;font-size:24px}.pstats small{font-size:12px;font-weight:700}
@@ -789,7 +792,7 @@ document.addEventListener('click', e => {
   if(d.tipo){ tipoAdd = d.tipo; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),220); return; }
   if(d.cuando!==undefined){ const x = new Date(); if(d.cuando!=='') x.setDate(x.getDate()+ +d.cuando);
     $('aFecha').value = d.cuando==='' ? '' : iso(x); marcarCuando(); return; }
-  if(d.pasos){ semPasos = 0; ir('pasos'); return; }
+  if(d.pasos){ semPasos = 0; selPasoDia = null; ir('pasos'); return; }
   if(d.apuntarpasos){ editPag = null; opciones = ['pasos']; abrirHoja(true); tipoAdd = 'pasos'; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.atras){ if(editPag || opciones.length===1){ abrirHoja(false); return; } paso(1); return; }
   if(d.editpag){ editPag = d.editpag; tipoAdd = 'pago'; abrirHoja(true); formAdd(); paso(2); return; }
@@ -1130,7 +1133,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-1';
+const APP_VERSION = '2026-12-01-2';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1201,6 +1204,7 @@ $('fLogin').addEventListener('submit', async e => {
 document.addEventListener('change', e => { if(e.target.id!=='aRep') return; const c4 = e.target.value==='4s';
   $('labDia').style.display = c4 ? 'none' : ''; $('labC4').style.display = c4 ? '' : 'none'; });
 /* ================= PASOS: gráfica de la semana ================= */
+let selPasoDia = null;             // día de la barra tocada (para ver sus pasos exactos)
 let semPasos = 0;                 // 0 = esta semana, -1 = la anterior...
 function abrirPasos(){
   const meta = estado.metaPasos || 10000, ps = estado.pasos || {};
@@ -1221,7 +1225,11 @@ function abrirPasos(){
   let barras = '';
   dias.forEach((x,i)=>{ const cx = 24 + i*(W-48)/6, ancho = 32, h = Math.max(x.n ? 4 : 0, x.n/max*alto);
     const col = x.n >= meta ? 'var(--acc)' : 'var(--plink)';
-    barras += `<rect x="${cx-ancho/2}" y="${arriba+alto-h}" width="${ancho}" height="${h}" rx="7" fill="${col}" opacity="${x.n>=meta?1:.55}"/>`;
+    const apagada = selPasoDia && selPasoDia !== x.f;     // si has tocado otra barra, esta se ve más clarita
+    barras += `<rect x="${cx-ancho/2}" y="${arriba+alto-h}" width="${ancho}" height="${h}" rx="7" fill="${col}" opacity="${apagada ? .25 : x.n>=meta?1:.55}"/>`;
+    if(selPasoDia === x.f) barras += `<rect x="${cx-ancho/2-3}" y="${arriba+alto-h-3}" width="${ancho+6}" height="${h+6}" rx="9" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
+    // zona invisible que se puede tocar (toda la columna del día, no solo la barra)
+    if(!x.fut) barras += `<rect x="${cx-22}" y="0" width="44" height="${H}" fill="transparent" data-pdia="${x.f}" style="cursor:pointer"/>`;
     if(x.n) barras += `<text x="${cx}" y="${arriba+alto-h-6}" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">${corto(x.n)}</text>`;
     barras += `<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="${x.f===hoyISO()?900:700}" fill="${x.f===hoyISO()?'var(--acc)':'currentColor'}" opacity="${x.fut?.35:1}">${'LMXJVSD'[i]}</text>`; });
   const linea = `<line x1="6" x2="${W-6}" y1="${y(meta)}" y2="${y(meta)}" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${W-6}" y="${y(meta)-5}" text-anchor="end" font-size="10" font-weight="800" fill="var(--acc)">objetivo ${corto(meta)}</text>`;
@@ -1231,13 +1239,18 @@ function abrirPasos(){
   const mejor = conDatos.reduce((a,x)=> x.n > (a?a.n:0) ? x : a, null);
   const logrados = pasados.filter(x=>x.n>=meta).length;
   $('pasosCont').innerHTML = `<div class="psem"><button data-semp="-1" aria-label="Semana anterior">‹</button><b>${titulo}</b><button data-semp="1" ${semPasos>=0?'disabled':''} aria-label="Semana siguiente">›</button></div>
+    ${(()=>{ const x = dias.find(d=>d.f===selPasoDia);
+      if(!x) return `<div class="pdet vacio">Toca una barra para ver los pasos exactos</div>`;
+      return `<div class="pdet"><small>${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(x.f,{weekday:'long',day:'numeric',month:'long'}))}</small><span><b>${miles(x.n)}</b> pasos</span></div>`; })()}
     <svg class="pgraf" viewBox="0 0 ${W} ${H}">${linea}${barras}</svg>
     ${conDatos.length ? '' : '<p class="note" style="text-align:center;margin:0">Aún no hay pasos esta semana</p>'}
     <div class="pstats"><div><b>${miles(media)}</b><small>media al día</small></div><div><b>${mejor ? 'LMXJVSD'[dias.indexOf(mejor)] : '–'}</b><small>${mejor ? 'mejor día · '+corto(mejor.n) : 'mejor día'}</small></div><div><b>${logrados}/${pasados.length||7}</b><small>días objetivo</small></div></div>
     <button class="btn" data-apuntarpasos="1" style="width:100%;min-height:54px;background:var(--pl);color:var(--plink)">✏️ Apuntar o cambiar los de hoy</button>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-semp]'); if(!b || b.disabled) return;
-  semPasos = Math.min(0, semPasos + +b.dataset.semp); abrirPasos(); });
+document.addEventListener('click', e => {
+  const z = e.target.closest('[data-pdia]'); if(z){ selPasoDia = selPasoDia===z.dataset.pdia ? null : z.dataset.pdia; abrirPasos(); return; }
+  const b = e.target.closest('[data-semp]'); if(!b || b.disabled) return;
+  semPasos = Math.min(0, semPasos + +b.dataset.semp); selPasoDia = null; abrirPasos(); });
 
 /* ================= 13. AJUSTES: exportar, importar, atajo ================= */
 function abrirAjustes(nueva){
