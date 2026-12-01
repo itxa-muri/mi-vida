@@ -521,9 +521,11 @@ try{ const t = localStorage.getItem('vidaAlDia'); if(t) estado = Object.assign(e
 
 /* ================= 3. AYUDANTES ================= */
 const marcadosDe = f => estado.registroHab[f] || [];
+// hábitos que existían ese día: cada hábito cuenta desde el día en que lo añadiste (h.desde)
+const habitosDe = f => estado.habitos.filter(h => !h.desde || h.desde <= f);
 function racha(){                 // días seguidos con TODOS los hábitos hechos
   if(!estado.habitos.length) return 0;
-  const completo = f => estado.habitos.every(h => marcadosDe(f).includes(h.id));
+  const completo = f => habitosDe(f).length > 0 && habitosDe(f).every(h => marcadosDe(f).includes(h.id));
   let n = 0, d = new Date();
   if(!completo(iso(d))) d.setDate(d.getDate()-1);
   while(completo(iso(d))){ n++; d.setDate(d.getDate()-1); }
@@ -616,8 +618,8 @@ function pintarCal(){
   $('cal').innerHTML = html;
   // lista del día elegido
   $('diaTit').textContent = sel===hoy ? 'Hoy' : fechaBonita(sel,{weekday:'long',day:'numeric',month:'long'});
-  const verHab = sel<=hoy && estado.habitos.length;
-  $('diaHab').innerHTML = verHab ? estado.habitos.map(h=>filaHabito(h,sel)).join('') : ''; $('diaHabT').style.display = verHab ? '' : 'none';
+  const habSel = habitosDe(sel), verHab = sel<=hoy && habSel.length;
+  $('diaHab').innerHTML = verHab ? habSel.map(h=>filaHabito(h,sel)).join('') : ''; $('diaHabT').style.display = verHab ? '' : 'none';
   const tar = estado.tareas.filter(x=>x.fecha===sel);
   $('diaTar').innerHTML = tar.length ? tar.map(filaTarea).join('') : `<div class="empty">Sin tareas este día.</div>`;
   const pg = pagosDe(diaSel).filter(p=>diasCobro(p,diaSel).includes(diaSel.getDate()));
@@ -1007,7 +1009,7 @@ document.addEventListener('submit', e => {
     const err = m => { $('aErr').textContent = m; };
     const txt = $('aTxt')?.value.trim();
     if(tipoAdd==='tarea'){ if(!txt) return err('Escribe la tarea'); estado.tareas.push({id:nuevoId(), t:txt, fecha:$('aFecha').value, hecha:false}); }
-    else if(tipoAdd==='habito'){ if(!txt) return err('Escribe el hábito'); estado.habitos.push({id:nuevoId(), n:txt}); }
+    else if(tipoAdd==='habito'){ if(!txt) return err('Escribe el hábito'); estado.habitos.push({id:nuevoId(), n:txt, desde:hoyISO()}); }
     else if(tipoAdd==='rutina'){ if(!txt) return err('Escribe el nombre de la rutina'); const r = { id:nuevoId(), n:txt, ej:[] }; estado.rutinas.push(r); rutSel = r.id; }
     else if(tipoAdd==='comida'){ const kc = $('aKc').value, pr = $('aPr').value;
       if(!txt) return err('Escribe qué has comido'); if(kc==='' || +kc<0) return err('Pon las calorías');
@@ -1213,7 +1215,9 @@ function pasosDeEnlace(){
     try{ history.replaceState(null, '', location.pathname); }catch(e){} }catch(e){}
 }
 // Pagos que Itxaso pidió dejar ya apuntados (solo se añaden una vez)
-function precargar(){ arreglarRutinas(); }
+function precargar(){ arreglarRutinas();
+  estado.habitos.forEach(h => { if(!h.desde) h.desde = '2026-12-01'; });   // hábitos de antes: cuentan desde este día
+}
 
 precargar();
 pintar();
@@ -1222,7 +1226,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-13';
+const APP_VERSION = '2026-12-01-14';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
