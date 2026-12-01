@@ -79,6 +79,18 @@ input::-webkit-date-and-time-value{text-align:left}
 .kcard span{font-size:28px}.kcard b{font-size:14px;color:var(--ink);line-height:1.2}.kcard small{font-weight:800;font-size:12px}
 .kcard i{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center}
 .klist{margin-top:6px}
+.ksem{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.ksem b{font-size:18px}
+.kdias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 4px}
+.kdia{border:0;background:none;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0}
+.kdia small{font-weight:800;color:var(--soft);font-size:12px}.kdia b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+.kdia.hoy b{color:var(--acc)}.kdia.sel b{background:var(--ink);color:var(--bg)}.kdia:disabled{opacity:.35}
+.kdia i{width:6px;height:6px;border-radius:50%;background:var(--line)}.kdia i.on{background:var(--acc)}
+.kmom{background:var(--pl);border-radius:22px;padding:14px 16px;margin-top:12px}
+.kmh{display:flex;justify-content:space-between;align-items:baseline}.kmh b{font-size:18px}.kmh span{font-weight:800;color:var(--plink);font-size:13px}
+.kmom .kitem{border-color:#f7c9dc}.kmom .kitem .ke{background:var(--bg)}
+.kadd{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-weight:900;padding:11px}
+.kmoms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kmoms button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 2px;font:inherit;font-weight:800;font-size:14px}
+.kmoms button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--line)}
 .kitem .ke{font-size:24px;width:40px;height:40px;border-radius:12px;background:var(--pl);display:grid;place-items:center}
 .kitem .kn{flex:1;font-weight:800}.kitem .kn small{display:block;color:var(--soft);font-size:13px}
@@ -275,12 +287,14 @@ input::-webkit-date-and-time-value{text-align:left}
 .money{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{color:var(--soft);font-size:13px;margin-top:10px;font-weight:700}
 /* --- barra inferior y botón + --- */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{background:none;border:0;color:var(--soft);min-height:64px;display:grid;place-items:center;gap:1px;font-size:12px;font-weight:800}
-nav button svg{width:24px;height:24px}
-nav button.on{color:var(--acc)}
-nav .plus{width:60px;height:60px;border-radius:50%;background:var(--acc);color:#fff;margin:-22px auto 0;border:5px solid var(--bg);box-shadow:0 6px 16px rgba(255,79,154,.35)}
-nav .plus svg{width:28px;height:28px}
+/* barra de abajo flotante, con esquinas redondas (estilo píldora) */
+nav{position:fixed;left:26px;right:26px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto;background:var(--bg);border-radius:30px;
+  box-shadow:0 8px 30px rgba(0,0,0,.12),0 0 0 1px var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:6px;z-index:5}
+nav button{background:none;border:0;color:var(--soft);min-height:54px;display:grid;place-items:center;gap:0;font-size:11px;font-weight:800;border-radius:24px;transition:background .2s,color .2s}
+nav button svg{width:23px;height:23px}
+nav button.on{color:var(--acc);background:var(--pl)}
+nav .plus{width:50px;height:50px;border-radius:50%;background:var(--acc);color:#fff;margin:0 auto;min-height:0;box-shadow:0 6px 16px rgba(255,79,154,.35)}
+nav .plus svg{width:26px;height:26px}
 .view{display:none}.view.on{display:block;animation:in .22s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 /* --- hoja de añadir --- */
@@ -362,7 +376,7 @@ nav .plus svg{width:28px;height:28px}
     <div id="cuerpoCont"></div>
   </section>
   <section class="view" id="v-kcal">
-    <div class="row"><button class="back" data-v="inicio" aria-label="Volver a Inicio">‹</button><h1>Comidas de hoy</h1></div>
+    <div class="row"><button class="back" data-v="inicio" aria-label="Volver a Inicio">‹</button><h1>Comida</h1></div>
     <div id="kcalCont"></div>
   </section>
   <section class="view" id="v-cal">
@@ -795,7 +809,9 @@ function formAdd(){
     serie: r.ej.length ? `<select id="aEj">${r.ej.map(e=>`<option>${esc(e)}</option>`).join('')}</select><div class="row"><input id="aReps" type="number" inputmode="numeric" min="1" placeholder="Reps"><input id="aKg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Kg"></div>`
       : `<p class="empty">Esta rutina no tiene ejercicios. Primero añade uno.</p><button type="button" class="btn pink" data-tipo="ejercicio" style="width:100%">Añadir un ejercicio</button>`,
     rutina: `<input id="aTxt" placeholder="Ej. Full body" maxlength="30">`,
-    comida: `<input id="aTxt" placeholder="Ej. Pollo con arroz" maxlength="40"><div class="row" style="align-items:flex-start"><label class="lab">Calorías (kcal)<input id="aKc" type="number" inputmode="numeric" min="0" placeholder="Ej. 600"></label><label class="lab">Proteína (g)<input id="aPr" type="number" inputmode="numeric" min="0" placeholder="Opcional"></label></div>`,
+    comida: `<div class="kmoms">${MOMENTOS.map(([k,n])=>`<button type="button" class="${k===momKcal?'on':''}" data-kmomsel="${k}">${n}</button>`).join('')}</div>
+      <div class="kscroll" style="margin-top:4px">${KPRE.map((x,i)=>`<button type="button" class="kcard" data-kpre="${i}"><span>${x.e}</span><b>${x.n}</b><small>${x.kcal} kcal · ${x.prot} g</small><i>+</i></button>`).join('')}</div>
+      <p class="note" style="margin:2px 0 0">O escribe otra:</p><input id="aTxt" placeholder="Ej. Pollo con arroz" maxlength="40"><div class="row" style="align-items:flex-start"><label class="lab">Calorías (kcal)<input id="aKc" type="number" inputmode="numeric" min="0" placeholder="Ej. 600"></label><label class="lab">Proteína (g)<input id="aPr" type="number" inputmode="numeric" min="0" placeholder="Opcional"></label></div>`,
     objkcal: `<div class="row" style="align-items:flex-start"><label class="lab">Calorías al día<input id="aTxt" type="number" inputmode="numeric" min="800" value="${estado.metaKcal||2200}"></label><label class="lab">Proteína al día (g)<input id="aPr" type="number" inputmode="numeric" min="0" value="${estado.metaProt||100}"></label></div>`,
     peso: (u => `<div class="row" style="align-items:flex-start"><label class="lab">Peso (kg)<input id="aTxt" type="number" inputmode="decimal" step="0.1" min="20" placeholder="Ej. 60" value="${u?u.kg:''}"></label><label class="lab">Altura (cm)<input id="aAlt" type="number" inputmode="numeric" min="100" max="230" placeholder="Ej. 170" value="${estado.altura||''}"></label></div>
       <div class="row" style="align-items:flex-start"><label class="lab">Grasa (%)<input id="aGra" type="number" inputmode="decimal" step="0.1" min="1" max="70" placeholder="Opcional" value="${u&&u.grasa?u.grasa:''}"></label><label class="lab">Músculo (%)<input id="aMus" type="number" inputmode="decimal" step="0.1" min="1" max="70" placeholder="Opcional" value="${u&&u.musculo?u.musculo:''}"></label></div>
@@ -844,8 +860,11 @@ document.addEventListener('click', e => {
     $('aFecha').value = d.cuando==='' ? '' : iso(x); marcarCuando(); return; }
   if(d.pasos){ semPasos = 0; selPasoDia = null; ir('pasos'); return; }
   if(d.cuerpo){ ir('cuerpo'); return; }
-  if(d.kcal){ ir('kcal'); return; }
-  if(d.kpre){ const x = KPRE[+d.kpre]; comidasHoy(true).push({ id:nuevoId(), e:x.e, n:x.n, kcal:x.kcal, prot:x.prot }); guardar(); pintar(); return; }
+  if(d.kcal){ diaKcal = null; ir('kcal'); return; }
+  if(d.kpre){ const x = KPRE[+d.kpre]; comidasHoy(true).push({ id:nuevoId(), m:momKcal, e:x.e, n:x.n, kcal:x.kcal, prot:x.prot }); guardar(); abrirHoja(false); pintar(); return; }
+  if(d.kmom){ momKcal = d.kmom; editPag = null; opciones = ['comida']; abrirHoja(true); tipoAdd = 'comida'; formAdd(); paso(2); return; }
+  if(d.kdia){ diaKcal = d.kdia===hoyISO() ? null : d.kdia; pintarKcal(); return; }
+  if(d.ksem){ if(b.disabled) return; const x = new Date(fKcal()+'T12:00:00'); x.setDate(x.getDate() + 7*d.ksem); let g = iso(x); if(g > hoyISO()) g = hoyISO(); diaKcal = g===hoyISO() ? null : g; pintarKcal(); return; }
   if(d.kdel){ const L = comidasHoy(true), i = L.findIndex(x=>x.id===d.kdel); if(i>=0) L.splice(i,1); guardar(); pintar(); return; }
   if(d.kform){ editPag = null; opciones = [d.kform]; abrirHoja(true); tipoAdd = d.kform; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.apuntarpeso){ editPag = null; opciones = ['peso']; abrirHoja(true); tipoAdd = 'peso'; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
@@ -992,7 +1011,7 @@ document.addEventListener('submit', e => {
     else if(tipoAdd==='rutina'){ if(!txt) return err('Escribe el nombre de la rutina'); const r = { id:nuevoId(), n:txt, ej:[] }; estado.rutinas.push(r); rutSel = r.id; }
     else if(tipoAdd==='comida'){ const kc = $('aKc').value, pr = $('aPr').value;
       if(!txt) return err('Escribe qué has comido'); if(kc==='' || +kc<0) return err('Pon las calorías');
-      comidasHoy(true).push({ id:nuevoId(), n:txt, kcal:Math.round(+kc), ...(pr!=='' ? { prot:Math.round(+pr) } : {}) }); }
+      comidasHoy(true).push({ id:nuevoId(), m:momKcal, n:txt, kcal:Math.round(+kc), ...(pr!=='' ? { prot:Math.round(+pr) } : {}) }); }
     else if(tipoAdd==='objkcal'){ const kc = +$('aTxt').value, pr = +$('aPr').value;
       if(!(kc>=800)) return err('Pon un objetivo de calorías (mínimo 800)'); estado.metaKcal = Math.round(kc); estado.metaProt = Math.round(pr) || 0; }
     else if(tipoAdd==='peso'){ const kg = +$('aTxt').value, alt = +$('aAlt').value, gr = $('aGra').value, mu = $('aMus').value;
@@ -1203,7 +1222,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-11';
+const APP_VERSION = '2026-12-01-13';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1271,6 +1290,8 @@ $('fLogin').addEventListener('submit', async e => {
 });
 
 
+document.addEventListener('click', e => { const b = e.target.closest('[data-kmomsel]'); if(!b) return; e.stopPropagation(); momKcal = b.dataset.kmomsel;
+  document.querySelectorAll('[data-kmomsel]').forEach(x=>x.classList.toggle('on', x===b)); }, true);
 document.addEventListener('change', e => { if(e.target.id!=='aRep') return; const c4 = e.target.value==='4s';
   $('labDia').style.display = c4 ? 'none' : ''; $('labC4').style.display = c4 ? '' : 'none'; });
 
@@ -1280,23 +1301,36 @@ document.addEventListener('change', e => { if(e.target.id!=='aRep') return; cons
 const KPRE = [ {e:'🥣', n:'Yogur con avena y proteína', kcal:400, prot:30}, {e:'🥪', n:'Bocadillo de pavo con queso', kcal:350, prot:20},
   {e:'🍗', n:'Pollo con arroz y verdura', kcal:600, prot:30}, {e:'🥜', n:'Frutos secos y plátano', kcal:300, prot:5},
   {e:'🥤', n:'Batido de proteína con leche', kcal:250, prot:30}, {e:'🍳', n:'Tortilla de 2 huevos con pan', kcal:400, prot:15} ];
-function comidasHoy(crear){ const C = estado.comidas || (crear ? (estado.comidas = {}) : {}); const f = hoyISO();
+let diaKcal = null;          // día que estás viendo en Comida (null = hoy)
+let momKcal = 'desayuno';    // desayuno, comida, merienda o cena: dónde se añade
+const MOMENTOS = [['desayuno','Desayuno','☀️'],['comida','Comida','🍽️'],['merienda','Merienda','🍎'],['cena','Cena','🌙']];
+const fKcal = () => diaKcal || hoyISO();
+function comidasHoy(crear, f = fKcal()){ const C = estado.comidas || (crear ? (estado.comidas = {}) : {});
   if(!C[f] && crear) C[f] = []; return C[f] || []; }
-function totalKcal(){ return comidasHoy().reduce((a,x)=>({ kcal:a.kcal + x.kcal, prot:a.prot + (x.prot||0) }), { kcal:0, prot:0 }); }
+function totalKcal(f){ return comidasHoy(false, f).reduce((a,x)=>({ kcal:a.kcal + x.kcal, prot:a.prot + (x.prot||0) }), { kcal:0, prot:0 }); }
 function pintarKcal(){
-  const t = totalKcal(), mk = estado.metaKcal || 2200, mp = estado.metaProt || 100, L = comidasHoy();
+  const f = fKcal(), t = totalKcal(f), mk = estado.metaKcal || 2200, mp = estado.metaProt || 100, L = comidasHoy(false, f);
   const pc = Math.min(100, t.kcal/mk*100), falta = mk - t.kcal;
+  // semana del día elegido (lunes a domingo)
+  const lun = new Date(f+'T12:00:00'); lun.setDate(lun.getDate() - ((lun.getDay()+6)%7));
+  const semana = [...Array(7)].map((_,i)=>{ const d = new Date(lun); d.setDate(lun.getDate()+i); const g = iso(d);
+    return `<button class="kdia ${g===f?'sel':''} ${g===hoyISO()?'hoy':''}" data-kdia="${g}" ${g>hoyISO()?'disabled':''}><small>${'LMXJVSD'[i]}</small><b>${d.getDate()}</b><i class="${comidasHoy(false,g).length?'on':''}"></i></button>`; }).join('');
+  const tit = f===hoyISO() ? 'Hoy' : (t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}));
+  // comidas separadas por momento del día (las antiguas sin momento van a "Comida")
+  const bloques = MOMENTOS.map(([k,n,e])=>{ const l = L.filter(x=>(x.m||'comida')===k), kc = l.reduce((a,x)=>a+x.kcal,0), pr = l.reduce((a,x)=>a+(x.prot||0),0);
+    return `<div class="kmom"><div class="kmh"><b>${e} ${n}</b><span>${kc ? miles(kc)+' kcal · '+pr+' g' : ''}</span></div>
+      ${l.map(x=>`<div class="kitem"><span class="ke">${x.e||'🍽️'}</span><span class="kn">${esc(x.n)}<small>${x.kcal} kcal${x.prot ? ' · '+x.prot+' g proteína' : ''}</small></span><button data-kdel="${x.id}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join('')}
+      <button class="kadd" data-kmom="${k}">+ Añadir</button></div>`; }).join('');
   $('kcalCont').innerHTML = `
+    <div class="ksem"><button class="arrow" data-ksem="-1" aria-label="Semana anterior">‹</button><b>${tit}</b><button class="arrow" data-ksem="1" ${iso(new Date(lun.getTime()+7*864e5)) > hoyISO() ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>
+    <div class="kdias">${semana}</div>
     <div class="khero">
       <div class="kbig"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--pl)" stroke-width="3"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc} 100" transform="rotate(-90 18 18)"/></svg>
         <div><b>${miles(t.kcal)}</b><small>de ${miles(mk)} kcal</small></div></div>
       <p class="kfalta">${falta > 0 ? `Te faltan <b>${miles(falta)} kcal</b>` : '¡Objetivo conseguido! 💪'}</p>
       <div class="kprot"><span>🥚 Proteína</span><b>${t.prot} / ${mp} g</b></div><div class="bar" style="background:var(--pl)"><i style="width:${mp ? Math.min(100,t.prot/mp*100) : 0}%"></i></div>
     </div>
-    <div class="khead"><h2>Añadir rápido</h2></div>
-    <div class="kscroll">${KPRE.map((x,i)=>`<button class="kcard" data-kpre="${i}"><span>${x.e}</span><b>${x.n}</b><small>${x.kcal} kcal · ${x.prot} g</small><i>+</i></button>`).join('')}</div>
-    <div class="khead"><h2>Hoy</h2><button class="kotra" data-kform="comida">+ Otra comida</button></div>
-    ${L.length ? `<div class="klist">${L.map(x=>`<div class="kitem"><span class="ke">${x.e||'🍽️'}</span><span class="kn">${esc(x.n)}<small>${x.kcal} kcal${x.prot ? ' · '+x.prot+' g' : ''}</small></span><button data-kdel="${x.id}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join('')}</div>` : '<div class="empty">Aún no has añadido nada hoy.</div>'}
+    ${bloques}
     <button class="kobj" data-kform="objkcal">🎯 Cambiar objetivo</button>`;
 }
 
