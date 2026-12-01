@@ -613,7 +613,7 @@ function pintarGym(){
   const abiertas = seriesAbiertas(), hechasHoy = estado.entrenos.filter(w=>w.fecha===hoyISO());
   pintarSemanaGym();
   const c = estado.crono || {}, enMarcha = !!c.inicio, empezado = enMarcha || (c.acum||0) > 0;
-  const banner = diaApuntar ? `<h2 style="margin:6px 0 0">${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaApuntar,{weekday:'long',day:'numeric',month:'short'}))}</h2><p class="rango" style="margin:-2px 0 6px">Apuntando series en este día</p>` : `<div class="crono ${enMarcha?'on':''}"><div><small>${enMarcha ? 'entrenando' : empezado ? 'en pausa' : 'tiempo de entreno'}</small><b id="cTiempo">${relojTxt(cronoSeg())}</b></div>
+  const banner = diaApuntar ? `<h2 style="margin:6px 0 0">${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(diaApuntar,{weekday:'long',day:'numeric',month:'short'}))}</h2>` : `<div class="crono ${enMarcha?'on':''}"><div><small>${enMarcha ? 'entrenando' : empezado ? 'en pausa' : 'tiempo de entreno'}</small><b id="cTiempo">${relojTxt(cronoSeg())}</b></div>
     <button data-crono="1">${enMarcha ? '⏸ Pausar' : empezado ? '▶ Seguir' : '▶ Empezar'}</button></div>`;
   $('ejercicios').innerHTML = banner + (r.ej.length ? r.ej.map((e,i)=>{
     const sets = seriesAbiertas().filter(w=>w.ej===e), v = valoresDe(e), open = abierto===e, E = esc(e);
@@ -1143,7 +1143,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-5';
+const APP_VERSION = '2026-12-01-6';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
