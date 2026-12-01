@@ -84,7 +84,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .kitem .kn{flex:1;font-weight:800}.kitem .kn small{display:block;color:var(--soft);font-size:13px}
 .kitem button{border:0;background:none;color:var(--soft);font-size:22px;padding:4px 8px}
 .kobj{display:block;margin:18px auto 0;border:0;background:none;color:var(--soft);font:inherit;font-weight:800}
-.sal3{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sal3{grid-column:span 2;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sal{border:0;border-radius:22px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit}
 .sal span{font-size:26px}.sal b{font-size:16px;font-weight:900}
 .s1{background:var(--pl);color:var(--plink)}.s2{background:var(--ink);color:var(--bg)}.s3{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
@@ -340,7 +340,8 @@ nav .plus svg{width:28px;height:28px}
     </div>
     <h2>Salud</h2>
     <div class="bento" style="margin-top:10px">
-      <div class="sal3"><button class="sal s1" data-pasos="1"><span>👟</span><b>Pasos</b></button><button class="sal s2" data-kcal="1"><span>🍽️</span><b>Comida</b></button><button class="sal s3" data-cuerpo="1"><span>⚖️</span><b>Peso</b></button></div>
+      <button class="tile t-steps" data-pasos="1"><div class="top"><span style="font-size:20px">👟</span><b id="tPasos">0</b><span id="tPasosMeta">/ 10.000 pasos</span><span style="margin-left:auto;font-size:13px" id="tPasosTxt">Ver semana ›</span></div><div class="bar"><i id="tPasosBar" style="width:0%"></i></div></button>
+      <div class="sal3"><button class="sal s2" data-kcal="1"><span>🍽️</span><b>Comida</b></button><button class="sal s3" data-cuerpo="1"><span>⚖️</span><b>Peso</b></button></div>
       <div class="tile t-agua"><div class="top"><span style="font-size:20px">💧</span><b id="tAgua">0</b><span>/ 7 vasos de agua</span></div><div class="vasos" id="vasos"></div></div>
     </div>
     <h2 id="habTit">Hábitos de hoy <small id="lvl"></small></h2>
@@ -566,6 +567,10 @@ function pintarInicio(){
   $('tGym').textContent = !r ? 'Prepara tus rutinas' : hecho ? `Gym hecho hoy ✓` : 'Gym';
   const tHoy = estado.tareas.filter(x=>!x.hecha && x.fecha && x.fecha<=f);
   $('tTar').textContent = tHoy.length;
+  const pa = (estado.pasos||{})[f] || 0, meta = estado.metaPasos || 10000;
+  $('tPasos').textContent = miles(pa); $('tPasosMeta').textContent = `/ ${miles(meta)} pasos`;
+  $('tPasosBar').style.width = Math.min(100, pa/meta*100) + '%';
+  $('tPasosTxt').textContent = pa >= meta ? '¡Objetivo! 🎉' : 'Ver semana ›';
   const ag = (estado.agua||{})[f] || 0;
   $('tAgua').textContent = ag;
   $('vasos').innerHTML = Array.from({length:7},(_,k)=>`<button class="vaso ${k<ag?'on':''}" data-vaso="${k+1}" aria-label="Vaso ${k+1}"></button>`).join('');
@@ -1198,7 +1203,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-10';
+const APP_VERSION = '2026-12-01-11';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
