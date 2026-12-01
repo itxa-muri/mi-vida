@@ -67,6 +67,27 @@ input::-webkit-date-and-time-value{text-align:left}
 .imcbar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#8ec5ff 0 18%,#6ad08a 18% 50%,#ffc163 50% 75%,#ff7a6b 75%);margin:14px 0 6px}
 .imcbar i{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid #fff;transform:translate(-50%,-50%)}
 .imcleg{display:flex;justify-content:space-between;font-size:11px;font-weight:800}
+.khero{text-align:center;padding:6px 0 4px}
+.kbig{position:relative;width:200px;height:200px;margin:8px auto 0}.kbig svg{width:200px;height:200px}
+.kbig div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.kbig b{font-size:40px;font-weight:900}.kbig small{font-weight:800;color:var(--soft)}
+.kfalta{margin:10px 0 14px;font-weight:800;color:var(--soft)}.kfalta b{color:var(--acc)}
+.kprot{display:flex;justify-content:space-between;font-weight:800;margin-bottom:6px}
+.khead{display:flex;align-items:center;justify-content:space-between;margin-top:22px}.khead h2{margin:0}
+.kotra{border:0;background:none;color:var(--acc);font:inherit;font-weight:900;font-size:15px}
+.kscroll{display:flex;gap:10px;overflow-x:auto;margin:10px -18px 0;padding:2px 18px 6px;scrollbar-width:none}.kscroll::-webkit-scrollbar{display:none}
+.kcard{position:relative;flex:none;width:128px;border:0;border-radius:20px;background:var(--pl);color:var(--plink);padding:14px 12px;text-align:left;font:inherit;display:flex;flex-direction:column;gap:6px}
+.kcard span{font-size:28px}.kcard b{font-size:14px;color:var(--ink);line-height:1.2}.kcard small{font-weight:800;font-size:12px}
+.kcard i{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center}
+.klist{margin-top:6px}
+.kitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--line)}
+.kitem .ke{font-size:24px;width:40px;height:40px;border-radius:12px;background:var(--pl);display:grid;place-items:center}
+.kitem .kn{flex:1;font-weight:800}.kitem .kn small{display:block;color:var(--soft);font-size:13px}
+.kitem button{border:0;background:none;color:var(--soft);font-size:22px;padding:4px 8px}
+.kobj{display:block;margin:18px auto 0;border:0;background:none;color:var(--soft);font:inherit;font-weight:800}
+.sal3{grid-column:span 2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sal{border:0;border-radius:22px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit}
+.sal span{font-size:26px}.sal b{font-size:16px;font-weight:900}
+.s1{background:var(--pl);color:var(--plink)}.s2{background:var(--ink);color:var(--bg)}.s3{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 .t-agua{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);grid-column:span 2;min-height:0;gap:12px}
 .t-agua .top{display:flex;align-items:baseline;gap:8px;width:100%}.t-agua b{font-size:26px}
 .vasos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;width:100%}
@@ -319,8 +340,7 @@ nav .plus svg{width:28px;height:28px}
     </div>
     <h2>Salud</h2>
     <div class="bento" style="margin-top:10px">
-      <button class="tile t-steps" data-pasos="1"><div class="top"><span style="font-size:20px">👟</span><b id="tPasos">0</b><span id="tPasosMeta">/ 10.000 pasos</span><span style="margin-left:auto;font-size:13px" id="tPasosTxt">Ver semana ›</span></div><div class="bar"><i id="tPasosBar" style="width:0%"></i></div></button>
-      <button class="tile t-peso" data-cuerpo="1"><div class="top"><span style="font-size:20px">⚖️</span><b id="tPeso">–</b><span>kg</span><span style="margin-left:auto;font-size:13px" id="tPesoTxt">Ver ›</span></div></button>
+      <div class="sal3"><button class="sal s1" data-pasos="1"><span>👟</span><b>Pasos</b></button><button class="sal s2" data-kcal="1"><span>🍽️</span><b>Comida</b></button><button class="sal s3" data-cuerpo="1"><span>⚖️</span><b>Peso</b></button></div>
       <div class="tile t-agua"><div class="top"><span style="font-size:20px">💧</span><b id="tAgua">0</b><span>/ 7 vasos de agua</span></div><div class="vasos" id="vasos"></div></div>
     </div>
     <h2 id="habTit">Hábitos de hoy <small id="lvl"></small></h2>
@@ -339,6 +359,10 @@ nav .plus svg{width:28px;height:28px}
   <section class="view" id="v-cuerpo">
     <div class="row"><button class="back" data-v="inicio" aria-label="Volver a Inicio">‹</button><h1>Tu cuerpo</h1></div>
     <div id="cuerpoCont"></div>
+  </section>
+  <section class="view" id="v-kcal">
+    <div class="row"><button class="back" data-v="inicio" aria-label="Volver a Inicio">‹</button><h1>Comidas de hoy</h1></div>
+    <div id="kcalCont"></div>
   </section>
   <section class="view" id="v-cal">
     <h1>Calendario</h1>
@@ -417,7 +441,7 @@ nav .plus svg{width:28px;height:28px}
     <button class="opt o1" data-tipo="tarea"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span><span><b>Tarea</b><small>Algo que tienes que hacer</small></span><span class="fl">›</span></button>
     <button class="opt o2" data-tipo="habito"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><span><b>Hábito</b><small>Algo que repites cada día</small></span><span class="fl">›</span></button>
     <button class="opt o3" data-tipo="serie"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span><span><b>Serie de gym</b><small>Repeticiones y kilos de hoy</small></span><span class="fl">›</span></button>
-    <button class="opt o3" data-tipo="pasos"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c1.7 0 2.5 1.6 2.5 4S8.7 13 7 13s-2.5-2.6-2.5-5S5.3 4 7 4zM5 15.5h4V18a2 2 0 0 1-4 0zM17 7c1.7 0 2.5 1.6 2.5 4s-.8 5-2.5 5-2.5-2.6-2.5-5S15.3 7 17 7zM15 18.5h4V21a2 2 0 0 1-4 0z"/></svg></span><span><b>Pasos de hoy</b><small>Míralos en la app Salud</small></span><span class="fl">›</span></button><button class="opt o2" data-tipo="peso"><span class="ic" style="font-size:20px">⚖️</span><span><b>Peso</b><small>Y tu % de grasa y músculo</small></span><span class="fl">›</span></button><button class="opt o5" data-tipo="pago"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span><b>Pago mensual</b><small>Alquiler, móvil, gimnasio…</small></span><span class="fl">›</span></button><button class="opt o2" data-tipo="rutina"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span><span><b>Nueva rutina</b><small>Un día nuevo de entreno</small></span><span class="fl">›</span></button><button class="opt o4" data-tipo="ejercicio"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span><b>Ejercicio a rutina</b><small>Para una de tus rutinas</small></span><span class="fl">›</span></button>
+    <button class="opt o3" data-tipo="pasos"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4c1.7 0 2.5 1.6 2.5 4S8.7 13 7 13s-2.5-2.6-2.5-5S5.3 4 7 4zM5 15.5h4V18a2 2 0 0 1-4 0zM17 7c1.7 0 2.5 1.6 2.5 4s-.8 5-2.5 5-2.5-2.6-2.5-5S15.3 7 17 7zM15 18.5h4V21a2 2 0 0 1-4 0z"/></svg></span><span><b>Pasos de hoy</b><small>Míralos en la app Salud</small></span><span class="fl">›</span></button><button class="opt o2" data-tipo="peso"><span class="ic" style="font-size:20px">⚖️</span><span><b>Peso</b><small>Y tu % de grasa y músculo</small></span><span class="fl">›</span></button><button class="opt o5" data-tipo="comida"><span class="ic" style="font-size:20px">🍽️</span><span><b>Comida</b><small>Sus calorías y proteína</small></span><span class="fl">›</span></button><button class="opt o5" data-tipo="objkcal"><span class="ic" style="font-size:20px">🎯</span><span><b>Objetivo de comida</b><small>Calorías y proteína al día</small></span><span class="fl">›</span></button><button class="opt o5" data-tipo="pago"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span><b>Pago mensual</b><small>Alquiler, móvil, gimnasio…</small></span><span class="fl">›</span></button><button class="opt o2" data-tipo="rutina"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg></span><span><b>Nueva rutina</b><small>Un día nuevo de entreno</small></span><span class="fl">›</span></button><button class="opt o4" data-tipo="ejercicio"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span><b>Ejercicio a rutina</b><small>Para una de tus rutinas</small></span><span class="fl">›</span></button>
   </div></div>
   <div class="paso" id="paso2">
     <div class="volver"><button data-atras="1" aria-label="Volver">‹</button><span class="ic" id="aIc"></span><h1 style="font-size:22px" id="aTit"></h1></div>
@@ -542,11 +566,6 @@ function pintarInicio(){
   $('tGym').textContent = !r ? 'Prepara tus rutinas' : hecho ? `Gym hecho hoy ✓` : 'Gym';
   const tHoy = estado.tareas.filter(x=>!x.hecha && x.fecha && x.fecha<=f);
   $('tTar').textContent = tHoy.length;
-  const pa = (estado.pasos||{})[f] || 0, meta = estado.metaPasos || 10000;
-  { const u = (estado.pesos||[]).at(-1); $('tPeso').textContent = u ? String(u.kg).replace('.',',') : '–'; $('tPesoTxt').textContent = u ? 'Ver ›' : 'Apuntar ›'; }
-  $('tPasos').textContent = miles(pa); $('tPasosMeta').textContent = `/ ${miles(meta)} pasos`;
-  $('tPasosBar').style.width = Math.min(100, pa/meta*100) + '%';
-  $('tPasosTxt').textContent = pa >= meta ? '¡Objetivo! 🎉' : 'Ver semana ›';
   const ag = (estado.agua||{})[f] || 0;
   $('tAgua').textContent = ag;
   $('vasos').innerHTML = Array.from({length:7},(_,k)=>`<button class="vaso ${k<ag?'on':''}" data-vaso="${k+1}" aria-label="Vaso ${k+1}"></button>`).join('');
@@ -771,6 +790,8 @@ function formAdd(){
     serie: r.ej.length ? `<select id="aEj">${r.ej.map(e=>`<option>${esc(e)}</option>`).join('')}</select><div class="row"><input id="aReps" type="number" inputmode="numeric" min="1" placeholder="Reps"><input id="aKg" type="number" inputmode="decimal" step="0.5" min="0" placeholder="Kg"></div>`
       : `<p class="empty">Esta rutina no tiene ejercicios. Primero añade uno.</p><button type="button" class="btn pink" data-tipo="ejercicio" style="width:100%">Añadir un ejercicio</button>`,
     rutina: `<input id="aTxt" placeholder="Ej. Full body" maxlength="30">`,
+    comida: `<input id="aTxt" placeholder="Ej. Pollo con arroz" maxlength="40"><div class="row" style="align-items:flex-start"><label class="lab">Calorías (kcal)<input id="aKc" type="number" inputmode="numeric" min="0" placeholder="Ej. 600"></label><label class="lab">Proteína (g)<input id="aPr" type="number" inputmode="numeric" min="0" placeholder="Opcional"></label></div>`,
+    objkcal: `<div class="row" style="align-items:flex-start"><label class="lab">Calorías al día<input id="aTxt" type="number" inputmode="numeric" min="800" value="${estado.metaKcal||2200}"></label><label class="lab">Proteína al día (g)<input id="aPr" type="number" inputmode="numeric" min="0" value="${estado.metaProt||100}"></label></div>`,
     peso: (u => `<div class="row" style="align-items:flex-start"><label class="lab">Peso (kg)<input id="aTxt" type="number" inputmode="decimal" step="0.1" min="20" placeholder="Ej. 60" value="${u?u.kg:''}"></label><label class="lab">Altura (cm)<input id="aAlt" type="number" inputmode="numeric" min="100" max="230" placeholder="Ej. 170" value="${estado.altura||''}"></label></div>
       <div class="row" style="align-items:flex-start"><label class="lab">Grasa (%)<input id="aGra" type="number" inputmode="decimal" step="0.1" min="1" max="70" placeholder="Opcional" value="${u&&u.grasa?u.grasa:''}"></label><label class="lab">Músculo (%)<input id="aMus" type="number" inputmode="decimal" step="0.1" min="1" max="70" placeholder="Opcional" value="${u&&u.musculo?u.musculo:''}"></label></div>
       <p class="note" style="margin:0">La grasa y el músculo salen en las básculas inteligentes. Si no tienes, déjalos vacíos.</p>`)((estado.pesos||[]).at(-1)),
@@ -782,14 +803,14 @@ function formAdd(){
   const o = document.querySelector(`.opt[data-tipo=${tipoAdd}]`);
   marcarCuando(); setTimeout(()=>$('aFecha')?.addEventListener('change', marcarCuando),0);
   $('aIc').innerHTML = o.querySelector('.ic').innerHTML; $('aTit').textContent = editPag ? 'Editar pago' : o.querySelector('b').textContent;
-  const bt = $('fAdd').querySelector('.btn.pink:not([type=button])'); if(bt && editPag) bt.textContent = 'Guardar cambios'; if(bt && (tipoAdd==='pasos' || tipoAdd==='peso')) bt.textContent = 'Guardar';
+  const bt = $('fAdd').querySelector('.btn.pink:not([type=button])'); if(bt && editPag) bt.textContent = 'Guardar cambios'; if(bt && (tipoAdd==='pasos' || tipoAdd==='peso' || tipoAdd==='objkcal')) bt.textContent = 'Guardar';
 }
 function marcarCuando(){ const f = $('aFecha'); if(!f) return; const h = new Date(), m = new Date(); m.setDate(m.getDate()+1);
   document.querySelectorAll('[data-cuando]').forEach(c=>c.classList.toggle('on', c.dataset.cuando==='' ? !f.value : f.value===iso(c.dataset.cuando==='0'?h:m))); }
 function paso(n){ $('paso1').classList.toggle('on',n===1); $('paso2').classList.toggle('on',n===2); }
 function abrirHoja(abrir){ $('hoja').classList.toggle('on',abrir); $('fondo').classList.toggle('on',abrir); if(abrir) paso(1); else editPag = null; }
 // Qué opciones salen en el + según la pantalla en la que estés
-const OPC = { inicio:['tarea','habito'], cal:['tarea'], gym:['ejercicio','rutina'], prog:['serie'], pagos:['pago'], pasos:['pasos'], cuerpo:['peso'] };
+const OPC = { inicio:['tarea','habito'], cal:['tarea'], gym:['ejercicio','rutina'], prog:['serie'], pagos:['pago'], pasos:['pasos'], cuerpo:['peso'], kcal:['comida'] };
 let vista = 'inicio', opciones = OPC.inicio;
 $('btnMas').addEventListener('click', ()=>{
   editPag = null; opciones = OPC[vista] || OPC.inicio;
@@ -800,12 +821,12 @@ $('btnMas').addEventListener('click', ()=>{
 $('fondo').addEventListener('click', ()=>{ abrirHoja(false); cerrarMenu(); });
 
 /* ================= 9. PINTAR Y NAVEGAR ================= */
-function pintar(){ pintarInicio(); pintarCal(); pintarGym(); pintarProgreso(); pintarPagos(); if(vista==='pasos') abrirPasos(); if(vista==='cuerpo') pintarCuerpo(); }
+function pintar(){ pintarInicio(); pintarCal(); pintarGym(); pintarProgreso(); pintarPagos(); if(vista==='pasos') abrirPasos(); if(vista==='cuerpo') pintarCuerpo(); if(vista==='kcal') pintarKcal(); }
 function ir(v){
   vista = v;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
-  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on', b.dataset.v===(v==='prog'?'gym':v==='pasos'||v==='cuerpo'?'inicio':v)));
-  if(v==='prog') pintarProgreso(); if(v==='pasos') abrirPasos(); if(v==='cuerpo') pintarCuerpo(); window.scrollTo(0,0);
+  document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on', b.dataset.v===(v==='prog'?'gym':v==='pasos'||v==='cuerpo'||v==='kcal'?'inicio':v)));
+  if(v==='prog') pintarProgreso(); if(v==='pasos') abrirPasos(); if(v==='cuerpo') pintarCuerpo(); if(v==='kcal') pintarKcal(); window.scrollTo(0,0);
 }
 
 /* ================= 10. EVENTOS ================= */
@@ -818,6 +839,10 @@ document.addEventListener('click', e => {
     $('aFecha').value = d.cuando==='' ? '' : iso(x); marcarCuando(); return; }
   if(d.pasos){ semPasos = 0; selPasoDia = null; ir('pasos'); return; }
   if(d.cuerpo){ ir('cuerpo'); return; }
+  if(d.kcal){ ir('kcal'); return; }
+  if(d.kpre){ const x = KPRE[+d.kpre]; comidasHoy(true).push({ id:nuevoId(), e:x.e, n:x.n, kcal:x.kcal, prot:x.prot }); guardar(); pintar(); return; }
+  if(d.kdel){ const L = comidasHoy(true), i = L.findIndex(x=>x.id===d.kdel); if(i>=0) L.splice(i,1); guardar(); pintar(); return; }
+  if(d.kform){ editPag = null; opciones = [d.kform]; abrirHoja(true); tipoAdd = d.kform; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.apuntarpeso){ editPag = null; opciones = ['peso']; abrirHoja(true); tipoAdd = 'peso'; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.apuntarpasos){ editPag = null; opciones = ['pasos']; abrirHoja(true); tipoAdd = 'pasos'; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.atras){ if(editPag || opciones.length===1){ abrirHoja(false); return; } paso(1); return; }
@@ -960,6 +985,11 @@ document.addEventListener('submit', e => {
     if(tipoAdd==='tarea'){ if(!txt) return err('Escribe la tarea'); estado.tareas.push({id:nuevoId(), t:txt, fecha:$('aFecha').value, hecha:false}); }
     else if(tipoAdd==='habito'){ if(!txt) return err('Escribe el hábito'); estado.habitos.push({id:nuevoId(), n:txt}); }
     else if(tipoAdd==='rutina'){ if(!txt) return err('Escribe el nombre de la rutina'); const r = { id:nuevoId(), n:txt, ej:[] }; estado.rutinas.push(r); rutSel = r.id; }
+    else if(tipoAdd==='comida'){ const kc = $('aKc').value, pr = $('aPr').value;
+      if(!txt) return err('Escribe qué has comido'); if(kc==='' || +kc<0) return err('Pon las calorías');
+      comidasHoy(true).push({ id:nuevoId(), n:txt, kcal:Math.round(+kc), ...(pr!=='' ? { prot:Math.round(+pr) } : {}) }); }
+    else if(tipoAdd==='objkcal'){ const kc = +$('aTxt').value, pr = +$('aPr').value;
+      if(!(kc>=800)) return err('Pon un objetivo de calorías (mínimo 800)'); estado.metaKcal = Math.round(kc); estado.metaProt = Math.round(pr) || 0; }
     else if(tipoAdd==='peso'){ const kg = +$('aTxt').value, alt = +$('aAlt').value, gr = $('aGra').value, mu = $('aMus').value;
       if(!(kg>=20 && kg<=300)) return err('Escribe tu peso en kg'); if(!(alt>=100 && alt<=230)) return err('Pon tu altura en cm (ej. 165)');
       estado.altura = Math.round(alt); const L = estado.pesos || (estado.pesos = []), f = hoyISO();
@@ -1168,7 +1198,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-7';
+const APP_VERSION = '2026-12-01-10';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1238,6 +1268,32 @@ $('fLogin').addEventListener('submit', async e => {
 
 document.addEventListener('change', e => { if(e.target.id!=='aRep') return; const c4 = e.target.value==='4s';
   $('labDia').style.display = c4 ? 'none' : ''; $('labC4').style.display = c4 ? '' : 'none'; });
+
+
+/* ================= COMIDAS: calorías y proteína del día ================= */
+// comidas rápidas: las del plan de comidas, para añadirlas con un toque
+const KPRE = [ {e:'🥣', n:'Yogur con avena y proteína', kcal:400, prot:30}, {e:'🥪', n:'Bocadillo de pavo con queso', kcal:350, prot:20},
+  {e:'🍗', n:'Pollo con arroz y verdura', kcal:600, prot:30}, {e:'🥜', n:'Frutos secos y plátano', kcal:300, prot:5},
+  {e:'🥤', n:'Batido de proteína con leche', kcal:250, prot:30}, {e:'🍳', n:'Tortilla de 2 huevos con pan', kcal:400, prot:15} ];
+function comidasHoy(crear){ const C = estado.comidas || (crear ? (estado.comidas = {}) : {}); const f = hoyISO();
+  if(!C[f] && crear) C[f] = []; return C[f] || []; }
+function totalKcal(){ return comidasHoy().reduce((a,x)=>({ kcal:a.kcal + x.kcal, prot:a.prot + (x.prot||0) }), { kcal:0, prot:0 }); }
+function pintarKcal(){
+  const t = totalKcal(), mk = estado.metaKcal || 2200, mp = estado.metaProt || 100, L = comidasHoy();
+  const pc = Math.min(100, t.kcal/mk*100), falta = mk - t.kcal;
+  $('kcalCont').innerHTML = `
+    <div class="khero">
+      <div class="kbig"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--pl)" stroke-width="3"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc} 100" transform="rotate(-90 18 18)"/></svg>
+        <div><b>${miles(t.kcal)}</b><small>de ${miles(mk)} kcal</small></div></div>
+      <p class="kfalta">${falta > 0 ? `Te faltan <b>${miles(falta)} kcal</b>` : '¡Objetivo conseguido! 💪'}</p>
+      <div class="kprot"><span>🥚 Proteína</span><b>${t.prot} / ${mp} g</b></div><div class="bar" style="background:var(--pl)"><i style="width:${mp ? Math.min(100,t.prot/mp*100) : 0}%"></i></div>
+    </div>
+    <div class="khead"><h2>Añadir rápido</h2></div>
+    <div class="kscroll">${KPRE.map((x,i)=>`<button class="kcard" data-kpre="${i}"><span>${x.e}</span><b>${x.n}</b><small>${x.kcal} kcal · ${x.prot} g</small><i>+</i></button>`).join('')}</div>
+    <div class="khead"><h2>Hoy</h2><button class="kotra" data-kform="comida">+ Otra comida</button></div>
+    ${L.length ? `<div class="klist">${L.map(x=>`<div class="kitem"><span class="ke">${x.e||'🍽️'}</span><span class="kn">${esc(x.n)}<small>${x.kcal} kcal${x.prot ? ' · '+x.prot+' g' : ''}</small></span><button data-kdel="${x.id}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join('')}</div>` : '<div class="empty">Aún no has añadido nada hoy.</div>'}
+    <button class="kobj" data-kform="objkcal">🎯 Cambiar objetivo</button>`;
+}
 
 /* ================= TU CUERPO: peso, calorías, composición e IMC ================= */
 const kcalPasos = (n, kg) => Math.round(n * kg * 0.0005);   // aprox.: andar gasta ~0,5 kcal por kg cada 1.000 pasos
