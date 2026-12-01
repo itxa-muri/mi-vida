@@ -436,8 +436,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const miles = n => String(Math.round(+n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const euros = n => (+n).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const claveMes = d => iso(d).slice(0,7);                       // "2026-11"
-const diaReal = (p, d) => p.dia ? Math.min(p.dia, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate()) : null; // día 31 en febrero → 28
-const activo = (p, d) => !p.hasta || claveMes(d) <= p.hasta;   // "hasta" = último mes que se paga
+// días del mes en que se cobra un pago. Normal: su día fijo. "Cada 4 semanas": se cuenta cada 28 días desde un cobro conocido (p.cada4)
+function diasCobro(p, d){
+  const fin = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  if(!p.cada4) return p.dia ? [Math.min(p.dia, fin)] : [];      // día 31 en febrero → 28
+  const base = new Date(p.cada4+'T12:00:00'), ini = new Date(d.getFullYear(), d.getMonth(), 1, 12), dias = [];
+  let k = Math.ceil((ini - base) / (28*864e5)); if(k < 0) k = 0;
+  for(let f = new Date(base.getTime() + k*28*864e5); f.getMonth()===d.getMonth() && f.getFullYear()===d.getFullYear(); f = new Date(f.getTime() + 28*864e5)) dias.push(f.getDate());
+  return dias;
+}
+const diaReal = (p, d) => diasCobro(p, d)[0] ?? null;
+const activo = (p, d) => (!p.hasta || claveMes(d) <= p.hasta) && (!p.cada4 || diasCobro(p, d).length > 0);   // "hasta" = último mes que se paga
 const pagosDe = d => estado.pagos.filter(p=>activo(p,d));
 const mesBonito = k => new Date(k+'-15').toLocaleDateString('es-ES',{month:'long',year:'numeric'});
 let editPag = null;               // id del pago que se está editando
@@ -540,7 +549,7 @@ function pintarCal(){
     const d = new Date(ini); d.setDate(ini.getDate()+i); const f = iso(d);
     const tieneTar = estado.tareas.some(x=>x.fecha===f);
     const tieneGym = estado.entrenos.some(w=>w.fecha===f);
-    const tienePag = pagosDe(d).some(p=>diaReal(p,d)===d.getDate());
+    const tienePag = pagosDe(d).some(p=>diasCobro(p,d).includes(d.getDate()));
     const fuera = modo==='mes' && d.getMonth()!==refCal.getMonth();
     html += `<button class="day ${fuera?'out':''} ${f===hoy?'today':''} ${f===sel?'sel':''}" data-dia="${f}">${d.getDate()}
       <span class="pips">${tieneTar?'<i class="p"></i>':''}${tieneGym?'<i class="k"></i>':''}${tienePag?'<i class="e"></i>':''}</span></button>`;
@@ -552,7 +561,7 @@ function pintarCal(){
   $('diaHab').innerHTML = verHab ? estado.habitos.map(h=>filaHabito(h,sel)).join('') : ''; $('diaHabT').style.display = verHab ? '' : 'none';
   const tar = estado.tareas.filter(x=>x.fecha===sel);
   $('diaTar').innerHTML = tar.length ? tar.map(filaTarea).join('') : `<div class="empty">Sin tareas este día.</div>`;
-  const pg = pagosDe(diaSel).filter(p=>diaReal(p,diaSel)===diaSel.getDate());
+  const pg = pagosDe(diaSel).filter(p=>diasCobro(p,diaSel).includes(diaSel.getDate()));
   const ps = (estado.pasos||{})[sel];
   const ag = (estado.agua||{})[sel];
   $('diaPag').innerHTML = (ag ? `<div class="recpago" style="border-color:var(--line)"><span style="font-size:18px">💧</span><span><b>${ag}</b> vaso${ag>1?'s':''} de agua</span></div>` : '') + (ps ? `<div class="recpago" style="border-color:var(--line)"><span style="font-size:18px">👟</span><span><b>${miles(ps)}</b> pasos</span>${ps >= (estado.metaPasos||10000) ? '<span class="money" style="color:var(--acc)">objetivo ✓</span>' : ''}</div>` : '') + pg.map(p=>`<div class="recpago"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Pago de <b>${esc(p.n)}</b></span><span class="money">${euros(p.importe)}</span></div>`).join('');
@@ -629,7 +638,7 @@ function filaPago(p, d){
   const esteMes = claveMes(d)===claveMes(new Date()), hoyN = new Date().getDate();
   const aviso = on ? 'Pagado' : !dia ? 'Sin día fijo' : esteMes && dia<hoyN ? `Día ${dia} · ¿ya pagado?` : esteMes && dia===hoyN ? 'Toca hoy' : `Día ${dia}`;
   const rojo = aviso.includes('¿ya pagado?') || aviso==='Toca hoy';
-  const fin = p.hasta ? ` · hasta ${mesBonito(p.hasta)}` : '';
+  const fin = (p.cada4 ? ' · cada 4 semanas' : '') + (p.hasta ? ` · hasta ${mesBonito(p.hasta)}` : '');
   return `<div class="item ${on?'done':''}"><button class="check ${on?'on':''}" data-pag="${p.id}" data-mes="${claveMes(d)}" aria-label="Marcar pagado">${on?'✓':''}</button>
     <button class="txt" data-editpag="${p.id}" style="background:none;border:0;text-align:left;padding:0">${esc(p.n)}<small><span style="${rojo?'color:var(--acc)':''}">${aviso}</span>${fin} · <u style="display:inline-block">editar</u></small></button>
     <span class="money" style="padding-right:4px">${euros(p.importe)}</span></div>`;
@@ -638,7 +647,7 @@ function proximoPago(){   // el siguiente pago con día fijo que aún no está m
   const hoy = new Date(); hoy.setHours(12,0,0,0); let mejor = null;
   for(let m=0; m<2; m++){
     const d = new Date(hoy.getFullYear(), hoy.getMonth()+m, 1, 12), hechos = estado.pagados[claveMes(d)] || [];
-    pagosDe(d).filter(p=>p.dia && !hechos.includes(p.id)).forEach(p=>{
+    pagosDe(d).filter(p=>diaReal(p,d) && !hechos.includes(p.id)).forEach(p=>{
       const f = new Date(d.getFullYear(), d.getMonth(), diaReal(p,d), 12), dias = Math.round((f-hoy)/864e5);
       if(dias>=0 && (!mejor || dias<mejor.dias)) mejor = { p, dias };
     });
@@ -651,7 +660,7 @@ function pintarPagos(){
   $('pagTit').textContent = t[0].toUpperCase()+t.slice(1);
   const r = resumenPagos(mesPag);
   $('pagStats').innerHTML = `<div><b style="font-size:19px">${euros(r.total)}</b><small>total</small></div><div><b style="font-size:19px">${euros(r.pagado)}</b><small>pagado</small></div><div><b style="font-size:19px">${euros(r.total-r.pagado)}</b><small>falta</small></div>`;
-  const l = pagosDe(mesPag).sort((a,b)=>(a.dia||99)-(b.dia||99));
+  const l = pagosDe(mesPag).sort((a,b)=>(diaReal(a,mesPag)||99)-(diaReal(b,mesPag)||99));
   $('pagLista').innerHTML = l.length ? l.map(p=>filaPago(p,mesPag)).join('') : `<div class="empty">Pulsa el botón rosa + y elige «Pago mensual» para añadir el primero.</div>`;
   // bloque de Inicio
   const h = resumenPagos(new Date());
@@ -739,7 +748,7 @@ function formAdd(){
       : `<p class="empty">Esta rutina no tiene ejercicios. Primero añade uno.</p><button type="button" class="btn pink" data-tipo="ejercicio" style="width:100%">Añadir un ejercicio</button>`,
     rutina: `<input id="aTxt" placeholder="Ej. Full body" maxlength="30">`,
     pasos: `<label class="lab">Pasos de hoy<input id="aTxt" type="number" inputmode="numeric" min="0" step="1" placeholder="Ej. 8500" value="${(estado.pasos||{})[hoyISO()]||''}"></label><label class="lab">Tu objetivo diario<input id="aMeta" type="number" inputmode="numeric" min="100" step="100" value="${estado.metaPasos||10000}"></label><button type="button" class="btn" data-pegar="1" style="width:100%;background:var(--pl);color:var(--plink)">📋 Pegar pasos copiados</button><p class="note" style="margin:0">Si usas el atajo «Pasos a mi app», tus pasos se copian solos: solo tienes que pulsar el botón de arriba.</p>`,
-    pago: (p => `<input id="aTxt" placeholder="Ej. Spotify" maxlength="40" value="${p?esc(p.n):''}">${p?'':chipsSug()}<div class="row" style="align-items:flex-start"><label class="lab">Importe (€)<input id="aImp" type="number" inputmode="decimal" step="0.01" min="0" placeholder="12,99" value="${p?p.importe:''}"></label><label class="lab">Día del mes<input id="aDiaM" type="number" inputmode="numeric" min="1" max="31" placeholder="Opcional" value="${p&&p.dia?p.dia:''}"></label></div><label class="lab">Hasta qué mes (opcional)<input id="aHasta" type="month" value="${p&&p.hasta?p.hasta:''}"></label>${p?`<button type="button" class="btn" data-borrapag="${p.id}" style="width:100%;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)">Borrar este pago</button>`:''}`)(estado.pagos.find(x=>x.id===editPag)),
+    pago: (p => `<input id="aTxt" placeholder="Ej. Spotify" maxlength="40" value="${p?esc(p.n):''}">${p?'':chipsSug()}<label class="lab">Se cobra<select id="aRep" class="bigsel"><option value="mes">Cada mes</option><option value="4s" ${p&&p.cada4?'selected':''}>Cada 4 semanas</option></select></label><div class="row" style="align-items:flex-start"><label class="lab">Importe (€)<input id="aImp" type="number" inputmode="decimal" step="0.01" min="0" placeholder="12,99" value="${p?p.importe:''}"></label><label class="lab" id="labDia" style="${p&&p.cada4?'display:none':''}">Día del mes<input id="aDiaM" type="number" inputmode="numeric" min="1" max="31" placeholder="Opcional" value="${p&&p.dia?p.dia:''}"></label><label class="lab" id="labC4" style="${p&&p.cada4?'':'display:none'}">Un día de cobro<input id="aC4" type="date" value="${p&&p.cada4?p.cada4:''}"></label></div><label class="lab">Hasta qué mes (opcional)<input id="aHasta" type="month" value="${p&&p.hasta?p.hasta:''}"></label>${p?`<button type="button" class="btn" data-borrapag="${p.id}" style="width:100%;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)">Borrar este pago</button>`:''}`)(estado.pagos.find(x=>x.id===editPag)),
     ejercicio: (estado.rutinas.length ? `<select id="aDia">${estado.rutinas.map(x=>`<option value="${x.id}" ${x.id===rutActual()?.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select>` : `<p class="empty" style="padding:0">Se creará una rutina nueva.</p>`) + `<input id="aTxt" placeholder="Escribe uno o elige abajo" maxlength="40">${chipsSug()}`
   }[tipoAdd];
   $('fAdd').innerHTML = f + (tipoAdd==='serie' && !r.ej.length ? '' : `<div class="err" id="aErr"></div><button class="btn pink" style="width:100%">Añadir</button>`);
@@ -922,10 +931,11 @@ document.addEventListener('submit', e => {
     else if(tipoAdd==='pasos'){ const n = $('aTxt').value, m = +$('aMeta').value;
       if(n==='' || +n<0) return err('Escribe tus pasos de hoy'); if(!(m>=100)) return err('Pon un objetivo (mínimo 100)');
       (estado.pasos || (estado.pasos={}))[hoyISO()] = Math.round(+n); estado.metaPasos = Math.round(m); subirPasos(hoyISO(), Math.round(+n)); }
-    else if(tipoAdd==='pago'){ const imp = $('aImp').value, dv = $('aDiaM').value, dia = dv==='' ? null : +dv;
+    else if(tipoAdd==='pago'){ const imp = $('aImp').value, dv = $('aDiaM').value, c4 = $('aRep').value==='4s', dia = c4 || dv==='' ? null : +dv;
+      if(c4 && !$('aC4').value) return err('Pon la fecha de un cobro');
       if(!txt) return err('Escribe el nombre del pago'); if(imp==='' || +imp<0) return err('Pon el importe');
       if(dia!==null && !(dia>=1 && dia<=31)) return err('El día tiene que ser del 1 al 31');
-      const datos = { n:txt, importe:Math.round(+imp*100)/100, dia, hasta:$('aHasta').value || null };
+      const datos = { n:txt, importe:Math.round(+imp*100)/100, dia, cada4: c4 ? $('aC4').value : null, hasta:$('aHasta').value || null };
       const viejo = estado.pagos.find(x=>x.id===editPag);
       viejo ? Object.assign(viejo, datos) : estado.pagos.push({id:nuevoId(), ...datos}); editPag = null; }
     else if(tipoAdd==='ejercicio'){ if(!txt) return err('Escribe el ejercicio');
@@ -1120,7 +1130,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-11-29-21';
+const APP_VERSION = '2026-12-01-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1188,6 +1198,8 @@ $('fLogin').addEventListener('submit', async e => {
 });
 
 
+document.addEventListener('change', e => { if(e.target.id!=='aRep') return; const c4 = e.target.value==='4s';
+  $('labDia').style.display = c4 ? 'none' : ''; $('labC4').style.display = c4 ? '' : 'none'; });
 /* ================= PASOS: gráfica de la semana ================= */
 let semPasos = 0;                 // 0 = esta semana, -1 = la anterior...
 function abrirPasos(){
