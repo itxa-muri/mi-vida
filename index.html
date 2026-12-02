@@ -93,7 +93,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .kmh{display:flex;justify-content:space-between;align-items:baseline}.kmh b{font-size:18px}.kmh span{font-weight:800;color:var(--plink);font-size:13px}
 .kmom .kitem{border-color:#f7c9dc}.kmom .kitem .ke{background:var(--bg)}
 .kadd{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-weight:900;padding:11px}
-.kmoms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kmoms button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 2px;font:inherit;font-weight:800;font-size:14px}
+.kmoms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kmoms button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:7px 2px;font:inherit;font-weight:800;font-size:14px}
 .kmoms button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--line)}
 .kitem .ke{font-size:24px;width:40px;height:40px;border-radius:12px;background:var(--pl);display:grid;place-items:center}
@@ -1235,7 +1235,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-02-1';
+const APP_VERSION = '2026-12-02-2';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1316,7 +1316,7 @@ const KPRE = [ {e:'🥣', n:'Yogur griego con avena y proteína', kcal:355, prot
   {e:'🥤', n:'Batido de proteína con leche', kcal:250, prot:30}, {e:'🍳', n:'Tortilla de 2 huevos con pan', kcal:400, prot:15} ];
 let diaKcal = null;          // día que estás viendo en Comida (null = hoy)
 let momKcal = 'desayuno';    // desayuno, comida, merienda o cena: dónde se añade
-const MOMENTOS = [['desayuno','Desayuno','☀️'],['comida','Comida','🍽️'],['merienda','Merienda','🍎'],['cena','Cena','🌙']];
+const MOMENTOS = [['desayuno','Desayuno','☀️'],['mediamanana','Media mañana','🥪'],['comida','Comida','🍽️'],['merienda','Merienda','🍎'],['cena','Cena','🌙']];
 const fKcal = () => diaKcal || hoyISO();
 function comidasHoy(crear, f = fKcal()){ const C = estado.comidas || (crear ? (estado.comidas = {}) : {});
   if(!C[f] && crear) C[f] = []; return C[f] || []; }
