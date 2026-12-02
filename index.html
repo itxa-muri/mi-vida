@@ -1235,7 +1235,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-01-16';
+const APP_VERSION = '2026-12-02-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1311,7 +1311,7 @@ document.addEventListener('change', e => { if(e.target.id!=='aRep') return; cons
 
 /* ================= COMIDAS: calorías y proteína del día ================= */
 // comidas rápidas: las del plan de comidas, para añadirlas con un toque
-const KPRE = [ {e:'🥣', n:'Yogur con avena y proteína', kcal:400, prot:30}, {e:'🥪', n:'Bocadillo de pavo con queso', kcal:350, prot:20},
+const KPRE = [ {e:'🥣', n:'Yogur griego con avena y proteína', kcal:355, prot:32}, {e:'🥪', n:'Bocadillo de pavo con queso', kcal:350, prot:20},
   {e:'🍗', n:'Pollo con arroz y verdura', kcal:600, prot:30}, {e:'🥜', n:'Frutos secos y plátano', kcal:300, prot:5},
   {e:'🥤', n:'Batido de proteína con leche', kcal:250, prot:30}, {e:'🍳', n:'Tortilla de 2 huevos con pan', kcal:400, prot:15} ];
 let diaKcal = null;          // día que estás viendo en Comida (null = hoy)
