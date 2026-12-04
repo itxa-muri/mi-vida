@@ -99,7 +99,7 @@ input::-webkit-date-and-time-value{text-align:left}
 .kmoms button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kitem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1.5px solid var(--line)}
 .kitem .ke{font-size:24px;width:40px;height:40px;border-radius:12px;background:var(--pl);display:grid;place-items:center}
-.kitem .kn{flex:1;font-weight:800}.kitem .kn small{display:block;color:var(--soft);font-size:13px}
+.kitem .kn{flex:1;font-weight:800;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-align:left;padding:0}.kitem .kn small{display:block;color:var(--soft);font-size:13px}
 .kitem button{border:0;background:none;color:var(--soft);font-size:22px;padding:4px 8px}
 .kobj{display:block;margin:18px auto 0;border:0;background:none;color:var(--soft);font:inherit;font-weight:800}
 .sal3{grid-column:span 2;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -818,9 +818,9 @@ function formAdd(){
       : `<p class="empty">Esta rutina no tiene ejercicios. Primero añade uno.</p><button type="button" class="btn pink" data-tipo="ejercicio" style="width:100%">Añadir un ejercicio</button>`,
     rutina: `<input id="aTxt" placeholder="Ej. Full body" maxlength="30">`,
     comida: `<div class="kmoms">${MOMENTOS.map(([k,n])=>`<button type="button" class="${k===momKcal?'on':''}" data-kmomsel="${k}">${n}</button>`).join('')}</div>
-      <div class="kscroll" style="margin-top:4px">${KPRE.map((x,i)=>`<button type="button" class="kcard" data-kpre="${i}"><span>${x.e}</span><b>${x.n}</b><small>${x.kcal} kcal · ${x.prot} g</small><i>+</i></button>`).join('')}</div>
-      <p class="note" style="margin:2px 0 0">O escribe otra:</p><input id="aTxt" placeholder="Ej. Pollo con arroz" maxlength="40"><div class="row" style="align-items:flex-start"><label class="lab">Calorías (kcal)<input id="aKc" type="number" inputmode="numeric" min="0" placeholder="Ej. 600"></label><label class="lab">Proteína (g)<input id="aPr" type="number" inputmode="numeric" min="0" placeholder="Opcional"></label></div>
-      <div class="row" style="align-items:flex-start"><label class="lab">Hidratos (g)<input id="aHc" type="number" inputmode="numeric" min="0" placeholder="Opcional"></label><label class="lab">Grasas (g)<input id="aGr" type="number" inputmode="numeric" min="0" placeholder="Opcional"></label></div>`,
+      ${(ek => ek ? '' : `<div class="kscroll" style="margin-top:4px">${KPRE.map((x,i)=>`<button type="button" class="kcard" data-kpre="${i}"><span>${x.e}</span><b>${x.n}</b><small>${x.kcal} kcal · ${x.prot} g</small><i>+</i></button>`).join('')}</div>
+      <p class="note" style="margin:2px 0 0">O escribe otra:</p>`)(editKcal)}${(c => `<input id="aTxt" placeholder="Ej. Pollo con arroz" maxlength="40" value="${c ? esc(c.n) : ''}"><div class="row" style="align-items:flex-start"><label class="lab">Calorías (kcal)<input id="aKc" type="number" inputmode="numeric" min="0" placeholder="Ej. 600" value="${c ? c.kcal : ''}"></label><label class="lab">Proteína (g)<input id="aPr" type="number" inputmode="numeric" min="0" placeholder="Opcional" value="${c && c.prot!=null ? c.prot : ''}"></label></div>
+      <div class="row" style="align-items:flex-start"><label class="lab">Hidratos (g)<input id="aHc" type="number" inputmode="numeric" min="0" placeholder="Opcional" value="${c && c.hc!=null ? c.hc : ''}"></label><label class="lab">Grasas (g)<input id="aGr" type="number" inputmode="numeric" min="0" placeholder="Opcional" value="${c && c.gr!=null ? c.gr : ''}"></label></div>`)(editKcal && comidasHoy().find(x=>x.id===editKcal))}`,
     objkcal: `<div class="row" style="align-items:flex-start"><label class="lab">Calorías al día<input id="aTxt" type="number" inputmode="numeric" min="800" value="${estado.metaKcal||2200}"></label><label class="lab">Proteína al día (g)<input id="aPr" type="number" inputmode="numeric" min="0" value="${estado.metaProt||100}"></label></div>
       <div class="row" style="align-items:flex-start"><label class="lab">Hidratos al día (g)<input id="aHc" type="number" inputmode="numeric" min="0" value="${estado.metaHc||260}"></label><label class="lab">Grasas al día (g)<input id="aGr" type="number" inputmode="numeric" min="0" value="${estado.metaGr||65}"></label></div>`,
     peso: (u => `<div class="row" style="align-items:flex-start"><label class="lab">Peso (kg)<input id="aTxt" type="number" inputmode="decimal" step="0.1" min="20" placeholder="Ej. 60" value="${u?u.kg:''}"></label><label class="lab">Altura (cm)<input id="aAlt" type="number" inputmode="numeric" min="100" max="230" placeholder="Ej. 170" value="${estado.altura||''}"></label></div>
@@ -834,12 +834,12 @@ function formAdd(){
   const o = document.querySelector(`.opt[data-tipo=${tipoAdd}]`);
   marcarCuando(); setTimeout(()=>$('aFecha')?.addEventListener('change', marcarCuando),0);
   $('aIc').innerHTML = o.querySelector('.ic').innerHTML; $('aTit').textContent = editPag ? 'Editar pago' : o.querySelector('b').textContent;
-  const bt = $('fAdd').querySelector('.btn.pink:not([type=button])'); if(bt && editPag) bt.textContent = 'Guardar cambios'; if(bt && (tipoAdd==='pasos' || tipoAdd==='peso' || tipoAdd==='objkcal')) bt.textContent = 'Guardar';
+  const bt = $('fAdd').querySelector('.btn.pink:not([type=button])'); if(bt && (editPag || (tipoAdd==='comida' && editKcal))) bt.textContent = 'Guardar cambios'; if(bt && (tipoAdd==='pasos' || tipoAdd==='peso' || tipoAdd==='objkcal')) bt.textContent = 'Guardar';
 }
 function marcarCuando(){ const f = $('aFecha'); if(!f) return; const h = new Date(), m = new Date(); m.setDate(m.getDate()+1);
   document.querySelectorAll('[data-cuando]').forEach(c=>c.classList.toggle('on', c.dataset.cuando==='' ? !f.value : f.value===iso(c.dataset.cuando==='0'?h:m))); }
 function paso(n){ $('paso1').classList.toggle('on',n===1); $('paso2').classList.toggle('on',n===2); }
-function abrirHoja(abrir){ $('hoja').classList.toggle('on',abrir); $('fondo').classList.toggle('on',abrir); if(abrir) paso(1); else editPag = null; }
+function abrirHoja(abrir){ $('hoja').classList.toggle('on',abrir); $('fondo').classList.toggle('on',abrir); if(abrir) paso(1); else { editPag = null; editKcal = null; } }
 // Qué opciones salen en el + según la pantalla en la que estés
 const OPC = { inicio:['tarea','habito'], cal:['tarea'], gym:['ejercicio','rutina'], prog:['serie'], pagos:['pago'], pasos:['pasos'], cuerpo:['peso'], kcal:['comida'] };
 let vista = 'inicio', opciones = OPC.inicio;
@@ -872,7 +872,8 @@ document.addEventListener('click', e => {
   if(d.cuerpo){ ir('cuerpo'); return; }
   if(d.kcal){ diaKcal = null; ir('kcal'); return; }
   if(d.kpre){ const x = KPRE[+d.kpre]; comidasHoy(true).push({ id:nuevoId(), m:momKcal, e:x.e, n:x.n, kcal:x.kcal, prot:x.prot, hc:x.hc, gr:x.gr }); guardar(); abrirHoja(false); pintar(); return; }
-  if(d.kmom){ momKcal = d.kmom; editPag = null; opciones = ['comida']; abrirHoja(true); tipoAdd = 'comida'; formAdd(); paso(2); return; }
+  if(d.kedit){ const c = comidasHoy().find(x=>x.id===d.kedit); if(!c) return; editKcal = c.id; momKcal = c.m || 'comida'; editPag = null; opciones = ['comida']; abrirHoja(true); tipoAdd = 'comida'; formAdd(); paso(2); return; }
+  if(d.kmom){ editKcal = null; momKcal = d.kmom; editPag = null; opciones = ['comida']; abrirHoja(true); tipoAdd = 'comida'; formAdd(); paso(2); return; }
   if(d.kdia){ diaKcal = d.kdia===hoyISO() ? null : d.kdia; pintarKcal(); return; }
   if(d.ksem){ if(b.disabled) return; const x = new Date(fKcal()+'T12:00:00'); x.setDate(x.getDate() + 7*d.ksem); let g = iso(x); if(g > hoyISO()) g = hoyISO(); diaKcal = g===hoyISO() ? null : g; pintarKcal(); return; }
   if(d.kdel){ const L = comidasHoy(true), i = L.findIndex(x=>x.id===d.kdel); if(i>=0) L.splice(i,1); guardar(); pintar(); return; }
@@ -1024,7 +1025,11 @@ document.addEventListener('submit', e => {
     else if(tipoAdd==='comida'){ const kc = $('aKc').value, pr = $('aPr').value;
       if(!txt) return err('Escribe qué has comido'); if(kc==='' || +kc<0) return err('Pon las calorías');
       const hc = $('aHc').value, gr = $('aGr').value;
-      comidasHoy(true).push({ id:nuevoId(), m:momKcal, n:txt, kcal:Math.round(+kc), ...(pr!=='' ? { prot:Math.round(+pr) } : {}), ...(hc!=='' ? { hc:Math.round(+hc) } : {}), ...(gr!=='' ? { gr:Math.round(+gr) } : {}) }); }
+      const datos = { m:momKcal, n:txt, kcal:Math.round(+kc), ...(pr!=='' ? { prot:Math.round(+pr) } : {}), ...(hc!=='' ? { hc:Math.round(+hc) } : {}), ...(gr!=='' ? { gr:Math.round(+gr) } : {}) };
+      const L = comidasHoy(true), i = editKcal ? L.findIndex(x=>x.id===editKcal) : -1;
+      if(i >= 0) L[i] = { id:L[i].id, ...(L[i].e ? { e:L[i].e } : {}), ...datos };   // corregir: mismo sitio, mismo dibujito
+      else L.push({ id:nuevoId(), ...datos });
+      editKcal = null; }
     else if(tipoAdd==='objkcal'){ const kc = +$('aTxt').value, pr = +$('aPr').value;
       if(!(kc>=800)) return err('Pon un objetivo de calorías (mínimo 800)'); estado.metaKcal = Math.round(kc); estado.metaProt = Math.round(pr) || 0; estado.metaHc = Math.round(+$('aHc').value) || 0; estado.metaGr = Math.round(+$('aGr').value) || 0; }
     else if(tipoAdd==='peso'){ const kg = +$('aTxt').value, alt = +$('aAlt').value, gr = $('aGra').value, mu = $('aMus').value;
@@ -1240,7 +1245,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-02-3';
+const APP_VERSION = '2026-12-04-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1320,6 +1325,7 @@ const KPRE = [ {e:'🥣', n:'Yogur griego con avena y proteína', kcal:355, prot
   {e:'🍗', n:'Pollo con arroz y verdura', kcal:600, prot:30, hc:75, gr:18}, {e:'🥜', n:'Frutos secos y plátano', kcal:300, prot:7, hc:33, gr:16},
   {e:'🥤', n:'Batido de proteína con leche', kcal:250, prot:30, hc:14, gr:7}, {e:'🍳', n:'Tortilla de 2 huevos con pan', kcal:400, prot:15, hc:35, gr:20} ];
 let diaKcal = null;          // día que estás viendo en Comida (null = hoy)
+let editKcal = null;         // id de la comida que estás corrigiendo (null = añadir una nueva)
 let momKcal = 'desayuno';    // desayuno, comida, merienda o cena: dónde se añade
 const MOMENTOS = [['desayuno','Desayuno','☀️'],['mediamanana','Media mañana','🥪'],['comida','Comida','🍽️'],['merienda','Merienda','🍎'],['cena','Cena','🌙']];
 const fKcal = () => diaKcal || hoyISO();
@@ -1337,7 +1343,7 @@ function pintarKcal(){
   // comidas separadas por momento del día (las antiguas sin momento van a "Comida")
   const bloques = MOMENTOS.map(([k,n,e])=>{ const l = L.filter(x=>(x.m||'comida')===k), kc = l.reduce((a,x)=>a+x.kcal,0), pr = l.reduce((a,x)=>a+(x.prot||0),0);
     return `<div class="kmom"><div class="kmh"><b>${e} ${n}</b><span>${kc ? miles(kc)+' kcal · '+pr+' g' : ''}</span></div>
-      ${l.map(x=>`<div class="kitem"><span class="ke">${x.e||'🍽️'}</span><span class="kn">${esc(x.n)}<small>${x.kcal} kcal${x.prot!=null ? ' · P '+x.prot : ''}${x.hc!=null ? ' · H '+x.hc : ''}${x.gr!=null ? ' · G '+x.gr : ''}</small></span><button data-kdel="${x.id}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join('')}
+      ${l.map(x=>`<div class="kitem"><span class="ke">${x.e||'🍽️'}</span><button class="kn" data-kedit="${x.id}" aria-label="Corregir ${esc(x.n)}">${esc(x.n)}<small>${x.kcal} kcal${x.prot!=null ? ' · P '+x.prot : ''}${x.hc!=null ? ' · H '+x.hc : ''}${x.gr!=null ? ' · G '+x.gr : ''}</small></button><button data-kdel="${x.id}" aria-label="Quitar ${esc(x.n)}">×</button></div>`).join('')}
       <button class="kadd" data-kmom="${k}">+ Añadir</button></div>`; }).join('');
   $('kcalCont').innerHTML = `
     <div class="ksem"><button class="arrow" data-ksem="-1" aria-label="Semana anterior">‹</button><b>${tit}</b><button class="arrow" data-ksem="1" ${iso(new Date(lun.getTime()+7*864e5)) > hoyISO() ? 'disabled' : ''} aria-label="Semana siguiente">›</button></div>
