@@ -679,7 +679,7 @@ function pintarGym(){
   $('ejercicios').innerHTML = banner + (r.ej.length ? r.ej.map((e,i)=>{
     const sets = seriesAbiertas().filter(w=>w.ej===e), v = valoresDe(e), open = abierto===e, E = esc(e);
     const ok = guardadoEj===e;
-    return `<div class="excard"><div class="exrow"><b>${E}</b><button class="dots sm" data-ejmenu="${i}" aria-label="Opciones de ${E}">⋯</button>${sets.length?`<span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span>`:''}</div>
+    return `<div class="excard"><div class="exrow"><b>${E}</b><button class="dots sm" data-ejmenu="${i}" aria-label="Opciones de ${E}">⋯</button>${sets.length?(n=>`<span class="tag" style="background:var(--bg)">${n}/${seriesDe(e)} series${n>=seriesDe(e)?' ✓':''}</span>`)(sets.filter(w=>!/aproximaci/i.test(w.nota||'')).length):''}</div>
       ${rangoTxt(e)}${sets.length ? '' : consejoHtml(e)}
       ${sets.length ? `<div class="pills">${sets.map((x,k)=>`<span class="pill ${x.id===recien?'nueva':''}">${k+1}ª · ${x.reps} × ${String(x.kg).replace('.',',')} kg${x.nota?' · '+esc(x.nota):''}<button data-delset="${x.id}" aria-label="Borrar serie">×</button></span>`).join('')}</div>` : ''}
       ${open ? `<div class="step"><span>Repeticiones</span><span class="ctl"><button data-mas="reps" data-ej="${E}" data-n="-1" aria-label="Menos repeticiones">−</button><input class="num" data-val="reps" data-ej="${E}" inputmode="numeric" aria-label="Repeticiones" value="${v.reps}"><button data-mas="reps" data-ej="${E}" data-n="1" aria-label="Más repeticiones">+</button></span></div>
@@ -965,8 +965,8 @@ document.addEventListener('click', e => {
   if(d.m){ const r = rutActual();
     if(d.m==='ren'){ pintarMenu(true); return; }
     if(d.m==='rango'){ const e = r.ej[menuCtx.i], rg = rangoDe(e);
-      $('menuCont').innerHTML = `<h1 style="font-size:22px">Repeticiones objetivo</h1><p class="note" style="margin:4px 0 0">Cuando llegues al máximo en todas las series, la app te dirá que subas de peso.</p>
-        <form id="fRango" style="display:grid;gap:8px;margin-top:10px"><div class="row"><label class="lab">Mínimo<input id="rMin" type="number" inputmode="numeric" min="1" value="${rg?rg.min:8}"></label><label class="lab">Máximo<input id="rMax" type="number" inputmode="numeric" min="1" value="${rg?rg.max:10}"></label></div><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
+      $('menuCont').innerHTML = `<h1 style="font-size:22px">Series y repeticiones</h1><p class="note" style="margin:4px 0 0">Cuando llegues al máximo en todas las series, la app te dirá que subas de peso.</p>
+        <form id="fRango" style="display:grid;gap:8px;margin-top:10px"><label class="lab">Series<input id="rSer" type="number" inputmode="numeric" min="1" max="10" value="${seriesDe(e)}"></label><div class="row"><label class="lab">Repes mínimo<input id="rMin" type="number" inputmode="numeric" min="1" value="${rg?rg.min:8}"></label><label class="lab">Repes máximo<input id="rMax" type="number" inputmode="numeric" min="1" value="${rg?rg.max:10}"></label></div><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
       return; }
     if(d.m==='sube' || d.m==='baja'){ const i = menuCtx.i, j = d.m==='sube' ? i-1 : i+1; [r.ej[i], r.ej[j]] = [r.ej[j], r.ej[i]]; menuCtx.i = j; guardar(); pintarGym(); pintarMenu(); return; }
     if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = d.m==='quita' ? '¿Seguro? Toca otra vez para quitarlo' : '¿Seguro? Toca otra vez para borrarla'; return; }
@@ -1007,7 +1007,9 @@ document.addEventListener('submit', e => {
   if(f.dataset.notaform){ notaSel[f.dataset.notaform] = f.querySelector('input').value.trim(); pintarGym(); return; }
   if(f.id==='fRango'){ const a = +$('rMin').value, z = +$('rMax').value;
     if(!(a>=1 && z>=a)){ $('mErr').textContent = 'El máximo tiene que ser igual o mayor que el mínimo'; return; }
-    const e = rutActual().ej[menuCtx.i]; (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; cerrarMenu(); guardar(); pintarGym(); return; }
+    const e = rutActual().ej[menuCtx.i], ns = Math.round(+$('rSer').value);
+    if(!(ns>=1 && ns<=10)){ $('mErr').textContent = 'Pon entre 1 y 10 series'; return; }
+    (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; (estado.series || (estado.series = {}))[e] = ns; cerrarMenu(); guardar(); pintarGym(); return; }
   if(f.id==='fFecha'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.fecha = $('mFecha').value; cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fRen'){ const n = $('mNom').value.trim(); if(!n){ $('mErr').textContent = 'Escribe un nombre'; return; }
     if(menuCtx.tipo==='tar'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.t = n; cerrarMenu(); guardar(); pintar(); return; }
@@ -1103,7 +1105,7 @@ function pintarMenu(renombrar){
       ? `<h1 style="font-size:22px">Cambiar nombre</h1><form id="fRen" style="display:grid;gap:8px;margin-top:10px"><input id="mNom" value="${esc(e)}" maxlength="40"><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`
       : `<h1 style="font-size:22px">${esc(e)}</h1>
         <button class="mopt" data-m="ren">✎ Cambiar nombre</button>
-        <button class="mopt" data-m="rango">🎯 Repeticiones objetivo${rangoDe(e)?' ('+rangoDe(e).txt+')':''}</button>
+        <button class="mopt" data-m="rango">🎯 Series y repeticiones (${seriesDe(e)}${rangoDe(e)?' × '+rangoDe(e).txt:''})</button>
         <button class="mopt" data-m="sube" ${i===0?'disabled':''}>↑ Subir</button>
         <button class="mopt" data-m="baja" ${i===r.ej.length-1?'disabled':''}>↓ Bajar</button>
         <button class="mopt rojo" data-m="quita">✕ Quitar de la rutina</button>`;
@@ -1126,12 +1128,13 @@ const RANGOS_INI = {   // rangos recomendados para ganar músculo: compuestos m�
   'Prensa':'8-12', 'Goblet squat':'10-15', 'Extensión de cuádriceps':'12-15', 'Gemelo de pie o máquina':'12-20',
   'Press de banca':'6-10', 'Press inclinado':'8-12', 'Aperturas':'12-15', 'Elevaciones laterales':'12-20', 'Extensión tríceps polea':'10-15',
   'Press en máquina':'8-12', 'Press de hombro':'8-12', 'Press militar':'6-10', 'Fondos':'8-12', 'Sentadilla':'6-10',
-  'Patada en polea':'12-15', 'Patada de glúteo en polea':'12-15', 'Step-up':'8-12', 'Step up':'8-12' };
+  'Patada en polea':'12-15', 'Extensión de cadera en polea':'12-15', 'Pullover en polea':'10-15', 'Sentadilla multipower':'8-12', 'Sentadilla en multipower':'8-12', 'Patada de glúteo en polea':'12-15', 'Step-up':'8-12', 'Step up':'8-12' };
 // busca el rango sin fijarse en mayúsculas ni tildes ("Press en maquina" = "Press en máquina")
 const normal = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const rangoBase = e => RANGOS_INI[e] ?? Object.entries(RANGOS_INI).find(([k])=>normal(k)===normal(e))?.[1];
 function rangoDe(e){ const t = (estado.rangos||{})[e] ?? rangoBase(e); const m = /^(\d+)\s*-\s*(\d+)$/.exec(t||''); return m ? { min:+m[1], max:+m[2], txt:`${m[1]}-${m[2]}` } : null; }
-function rangoTxt(e){ const r = rangoDe(e); return r ? `<p class="rango">🎯 ${r.txt} repes</p>` : ''; }
+const seriesDe = e => (estado.series||{})[e] ?? 3;   // series objetivo de cada ejercicio (3 si no se ha cambiado)
+function rangoTxt(e){ const r = rangoDe(e); return `<p class="rango">🎯 ${seriesDe(e)} series${r ? ` × ${r.txt} repes` : ''}</p>`; }
 const salto = kg => kg >= 20 ? 2.5 : kg >= 8 ? 1 : 0.5;     // cuánto subir según el peso
 function consejo(e){
   const r = rangoDe(e); if(!r) return null;
@@ -1245,7 +1248,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-04-1';
+const APP_VERSION = '2026-12-07-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
