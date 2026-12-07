@@ -1133,7 +1133,10 @@ const RANGOS_INI = {   // rangos recomendados para ganar músculo: compuestos m�
 const normal = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const rangoBase = e => RANGOS_INI[e] ?? Object.entries(RANGOS_INI).find(([k])=>normal(k)===normal(e))?.[1];
 function rangoDe(e){ const t = (estado.rangos||{})[e] ?? rangoBase(e); const m = /^(\d+)\s*-\s*(\d+)$/.exec(t||''); return m ? { min:+m[1], max:+m[2], txt:`${m[1]}-${m[2]}` } : null; }
-const seriesDe = e => (estado.series||{})[e] ?? 3;   // series objetivo de cada ejercicio (3 si no se ha cambiado)
+// series recomendadas: 4 en los ejercicios principales (los que más hacen crecer), 3 en el resto
+const SERIES_INI = { 'Hip thrust':4, 'Press de banca':4, 'Elevaciones laterales':4 };
+const seriesBase = e => SERIES_INI[e] ?? Object.entries(SERIES_INI).find(([k])=>normal(k)===normal(e))?.[1] ?? 3;
+const seriesDe = e => (estado.series||{})[e] ?? seriesBase(e);   // si la usuaria lo cambia, manda lo suyo
 function rangoTxt(e){ const r = rangoDe(e); return `<p class="rango">🎯 ${seriesDe(e)} series${r ? ` × ${r.txt} repes` : ''}</p>`; }
 const salto = kg => kg >= 20 ? 2.5 : kg >= 8 ? 1 : 0.5;     // cuánto subir según el peso
 function consejo(e){
@@ -1248,7 +1251,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-07-1';
+const APP_VERSION = '2026-12-07-2';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
