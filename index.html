@@ -664,8 +664,9 @@ function pintarGym(){
     $('ejercicios').innerHTML = `<h2 style="margin:6px 0 0">${tit}</h2>${seg ? `<p class="rango" style="margin:-2px 0 4px">${duracionTxt(seg)} de entreno</p>` : ''}`
       + (l.length ? '' : `<div class="empty" style="margin-top:10px">${diaSemSel > hoyISO() ? 'Este día aún no ha llegado 🗓️' : 'Este día no entrenaste 😴'}</div>`)
       + ejs.map(e=>{ const sets = l.filter(w=>w.ej===e);
-        return `<div class="excard"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
-          <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('');
+        return `<div class="excard" data-editdia="${esc(e)}|${diaSemSel}" style="cursor:pointer"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
+          <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('')
+      + (l.length ? `<p class="note" style="margin:2px 0 0">Toca un ejercicio para cambiar sus series.</p>` : '');
     if(diaSemSel < hoyISO()) $('ejercicios').innerHTML += `<button class="apuntar" data-apuntaren="${diaSemSel}" style="margin-top:4px;background:var(--pl)">+ Añadir series a este día</button>`;
     $('gymNota').textContent = '';
     return;
@@ -795,6 +796,7 @@ function pintarProgreso(){
       return `<div class="dia ${op?'open':''}"><button class="diah" data-diap="${esc(e+'|'+f)}" aria-expanded="${op}"><b>${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</b><span style="white-space:nowrap">${l.length} serie${l.length>1?'s':''} <i class="fl">›</i></span></button>
         ${op ? `<div class="tabla"><span class="th">Serie</span><span class="th">Repes</span><span class="th">Kilos</span>
         ${l.map((w,k)=>`<span class="n">${k+1}</span><span>${w.reps}</span><span class="${w.kg===top?'top':''}">${kgTxt(w.kg)} kg${w.nota?`<small>${esc(w.nota)}</small>`:''}</span>`).join('')}</div>
+        <button class="borradia" data-editdiab="${esc(e+'|'+f)}" style="color:var(--plink)">Cambiar series</button>
         <button class="borradia" data-borradia="${f}">✕ Borrar el entreno de este día</button>` : ''}</div>`; }).join('')}
     ${todosDias.length > diasVer ? `<button class="vermas" data-vermas="1">Ver más días (${todosDias.length - diasVer})</button>` : ''}`;
 }
@@ -939,6 +941,9 @@ document.addEventListener('click', e => {
   if(d.vermas){ diasVer += 5; pintarProgreso(); return; }
   if(d.diap){ diasAbiertos.has(d.diap) ? diasAbiertos.delete(d.diap) : diasAbiertos.add(d.diap); pintarProgreso(); return; }
   if(d.pej){ abiertoP = abiertoP===d.pej ? null : d.pej; pintarProgreso(); return; }
+  if(d.editdiab){ abrirEjDia(d.editdiab); return; }
+  if(d.quitafila){ if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = '¿Borrar?'; b.style.cssText = 'border:0;background:var(--acc);color:#fff;border-radius:10px;font-size:12px;font-weight:800;padding:6px 2px'; return; }
+    b.closest('[data-fila]').remove(); return; }
   if(d.ejmenu!==undefined){ abrirMenu({ tipo:'ej', i:+d.ejmenu }); return; }
   if(d.rutmenu){ if(rutActual()) abrirMenu({ tipo:'rut' }); return; }
   if(d.vaso){ const f = hoyISO(), A = estado.agua || (estado.agua = {}), n = +d.vaso; A[f] = (A[f]===n) ? n-1 : n; guardar(); pintarInicio(); pintarCal(); return; }
@@ -1010,6 +1015,14 @@ document.addEventListener('submit', e => {
     const e = rutActual().ej[menuCtx.i], ns = Math.round(+$('rSer').value);
     if(!(ns>=1 && ns<=10)){ $('mErr').textContent = 'Pon entre 1 y 10 series'; return; }
     (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; (estado.series || (estado.series = {}))[e] = ns; cerrarMenu(); guardar(); pintarGym(); return; }
+  if(f.id==='fSets'){ const { ej, f:fe } = menuCtx, filas = [...f.querySelectorAll('[data-fila]')].map(x=>x.dataset.fila), cambios = [];
+    for(const id of filas){ const r = Math.round(+f.querySelector(`[data-sreps="${id}"]`).value), kv = f.querySelector(`[data-skg="${id}"]`).value.trim(), k = +kv.replace(',', '.');
+      if(!(r>=1)) { $('mErr').textContent = 'Pon las repeticiones en todas las series'; return; }
+      if(kv==='' || !(k>=0)) { $('mErr').textContent = 'Pon los kilos en todas las series (con coma si hace falta, ej. 6,8)'; return; }
+      cambios.push([id, r, Math.round(k*100)/100]); }
+    estado.entrenos = estado.entrenos.filter(w=>!(w.ej===ej && w.fecha===fe) || filas.includes(w.id));
+    cambios.forEach(([id,r,k])=>{ const w = estado.entrenos.find(x=>x.id===id); if(w){ w.reps = r; w.kg = k; } });
+    cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fFecha'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.fecha = $('mFecha').value; cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fRen'){ const n = $('mNom').value.trim(); if(!n){ $('mErr').textContent = 'Escribe un nombre'; return; }
     if(menuCtx.tipo==='tar'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.t = n; cerrarMenu(); guardar(); pintar(); return; }
@@ -1071,6 +1084,19 @@ document.addEventListener('focusout', e => { if(e.target.dataset && (e.target.da
 let papelera = null, td;
 function mostrarDeshacer(t){ const x = $('deshacer'); x.querySelector('span').textContent = t; x.classList.add('on'); clearTimeout(td); td = setTimeout(()=>{ x.classList.remove('on'); papelera = null; }, 8000); }
 /* --- Menú ⋯ de ejercicios y rutinas --- */
+function abrirEjDia(k){ const i = k.lastIndexOf('|'), ej = k.slice(0,i), f = k.slice(i+1);
+  const l = estado.entrenos.filter(w=>w.ej===ej && w.fecha===f); if(!l.length) return;
+  menuCtx = { tipo:'sets', ej, f }; $('menuHoja').classList.add('on'); $('fondo').classList.add('on');
+  $('menuCont').innerHTML = `<h1 style="font-size:22px">${esc(ej)}</h1><p class="note" style="margin:2px 0 0">${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</p>
+    <form id="fSets" style="display:grid;gap:8px;margin-top:10px">
+      <div style="display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:8px;align-items:center;font-size:13px;font-weight:800;color:var(--soft)"><span>Serie</span><span>Repes</span><span>Kilos</span><span></span></div>
+      ${l.map((w,k)=>`<div data-fila="${w.id}" style="display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:8px;align-items:center"><b style="text-align:center">${k+1}ª</b>
+        <input data-sreps="${w.id}" type="number" inputmode="numeric" min="1" value="${w.reps}" aria-label="Repes serie ${k+1}">
+        <input data-skg="${w.id}" inputmode="decimal" value="${kgTxt(w.kg)}" aria-label="Kilos serie ${k+1}">
+        <button type="button" data-quitafila="${w.id}" aria-label="Borrar serie ${k+1}" style="border:0;background:none;font-size:20px;color:var(--soft)">✕</button></div>`).join('')}
+      <div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-editdia]'); if(c && !e.target.closest('button')) abrirEjDia(c.dataset.editdia); });
 let menuCtx = null;   // { tipo:'ej', i } o { tipo:'rut' }
 function abrirMenu(ctx){ menuCtx = ctx; pintarMenu(); $('menuHoja').classList.add('on'); $('fondo').classList.add('on'); }
 function cerrarMenu(){ $('menuHoja').classList.remove('on'); if(!$('hoja').classList.contains('on')) $('fondo').classList.remove('on'); menuCtx = null; }
@@ -1251,7 +1277,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-07-2';
+const APP_VERSION = '2026-12-08-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
