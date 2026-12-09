@@ -503,7 +503,9 @@ const claveMes = d => iso(d).slice(0,7);                       // "2026-11"
 // días del mes en que se cobra un pago. Normal: su día fijo. "Cada 4 semanas": se cuenta cada 28 días desde un cobro conocido (p.cada4)
 function diasCobro(p, d){
   const fin = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
-  if(!p.cada4) return p.dia ? [Math.min(p.dia, fin)] : [];      // día 31 en febrero → 28
+  if(!p.cada4){ if(p.dia) return [Math.min(p.dia, fin)];        // día 31 en febrero → 28
+    const dp = ((estado.diaPagado||{})[claveMes(d)]||{})[p.id];     // sin día fijo: el día en que lo marcaste como pagado
+    return dp ? [dp] : []; }
   const base = new Date(p.cada4+'T12:00:00'), ini = new Date(d.getFullYear(), d.getMonth(), 1, 12), dias = [];
   let k = Math.ceil((ini - base) / (28*864e5)); if(k < 0) k = 0;
   for(let f = new Date(base.getTime() + k*28*864e5); f.getMonth()===d.getMonth() && f.getFullYear()===d.getFullYear(); f = new Date(f.getTime() + 28*864e5)) dias.push(f.getDate());
@@ -707,7 +709,7 @@ function resumenPagos(d){
 function filaPago(p, d){
   const { hechos } = resumenPagos(d), on = hechos.includes(p.id), dia = diaReal(p,d);
   const esteMes = claveMes(d)===claveMes(new Date()), hoyN = new Date().getDate();
-  const aviso = on ? 'Pagado' : !dia ? 'Sin día fijo' : esteMes && dia<hoyN ? `Día ${dia} · ¿ya pagado?` : esteMes && dia===hoyN ? 'Toca hoy' : `Día ${dia}`;
+  const aviso = on ? (!p.dia && !p.cada4 && dia ? `Pagado el día ${dia}` : 'Pagado') : !dia ? 'Sin día fijo' : esteMes && dia<hoyN ? `Día ${dia} · ¿ya pagado?` : esteMes && dia===hoyN ? 'Toca hoy' : `Día ${dia}`;
   const rojo = aviso.includes('¿ya pagado?') || aviso==='Toca hoy';
   const fin = (p.cada4 ? ' · cada 4 semanas' : '') + (p.hasta ? ` · hasta ${mesBonito(p.hasta)}` : '');
   return `<div class="item ${on?'done':''}"><button class="check ${on?'on':''}" data-pag="${p.id}" data-mes="${claveMes(d)}" aria-label="Marcar pagado">${on?'✓':''}</button>
@@ -1000,7 +1002,11 @@ document.addEventListener('click', e => {
   else if(d.delej!==undefined && !b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = '¿Borrar?'; b.style.cssText = 'width:auto;padding:0 10px;background:var(--acc);color:#fff;border-radius:10px;font-size:14px;font-weight:800';
     setTimeout(()=>{ if(b.isConnected && b.classList.contains('seguro')){ b.classList.remove('seguro'); b.textContent = '×'; b.style.cssText = ''; } }, 3000); return; }
   else if(d.delej!==undefined){ const r = rutActual(), i = +d.delej; papelera = { ej: r.ej[i], rut: r.id, i }; mostrarDeshacer(`«${r.ej[i]}» quitado`); r.ej.splice(i,1); }
-  else if(d.pag){ const l = estado.pagados[d.mes] || (estado.pagados[d.mes]=[]); l.includes(d.pag) ? l.splice(l.indexOf(d.pag),1) : l.push(d.pag); }
+  else if(d.pag){ const l = estado.pagados[d.mes] || (estado.pagados[d.mes]=[]), p = estado.pagos.find(x=>x.id===d.pag), libre = p && !p.dia && !p.cada4;
+    const DP = estado.diaPagado || (estado.diaPagado = {}), dm = DP[d.mes] || (DP[d.mes] = {});
+    if(l.includes(d.pag)){ l.splice(l.indexOf(d.pag),1); delete dm[d.pag]; }
+    else if(libre && d.mes !== claveMes(new Date())){ abrirDiaPago(p, d.mes); return; }   // otro mes: pregunta qué día
+    else { l.push(d.pag); if(libre) dm[d.pag] = new Date().getDate(); } }
   else if(d.delpag) estado.pagos = estado.pagos.filter(p=>p.id!==d.delpag);
   else if(d.delset){ estado.entrenos = estado.entrenos.filter(w=>w.id!==d.delset); }
   else if(false) estado.entrenos = estado.entrenos.filter(w=>w.id!==d.delset);
@@ -1022,6 +1028,11 @@ document.addEventListener('submit', e => {
       cambios.push([id, r, Math.round(k*100)/100]); }
     estado.entrenos = estado.entrenos.filter(w=>!(w.ej===ej && w.fecha===fe) || filas.includes(w.id));
     cambios.forEach(([id,r,k])=>{ const w = estado.entrenos.find(x=>x.id===id); if(w){ w.reps = r; w.kg = k; } });
+    cerrarMenu(); guardar(); pintar(); return; }
+  if(f.id==='fDiaPago'){ const { id, mes } = menuCtx, v = $('dpFecha').value;
+    if(!v || v.slice(0,7)!==mes){ $('mErr').textContent = 'Elige un día de ese mes'; return; }
+    const l = estado.pagados[mes] || (estado.pagados[mes]=[]); if(!l.includes(id)) l.push(id);
+    const DP = estado.diaPagado || (estado.diaPagado = {}); (DP[mes] || (DP[mes] = {}))[id] = +v.slice(8,10);
     cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fFecha'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.fecha = $('mFecha').value; cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fRen'){ const n = $('mNom').value.trim(); if(!n){ $('mErr').textContent = 'Escribe un nombre'; return; }
@@ -1097,6 +1108,12 @@ function abrirEjDia(k){ const i = k.lastIndexOf('|'), ej = k.slice(0,i), f = k.s
       <div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
 }
 document.addEventListener('click', e => { const c = e.target.closest('[data-editdia]'); if(c && !e.target.closest('button')) abrirEjDia(c.dataset.editdia); });
+function abrirDiaPago(p, mes){
+  const fin = new Date(+mes.slice(0,4), +mes.slice(5,7), 0).getDate();
+  menuCtx = { tipo:'diapago', id:p.id, mes }; $('menuHoja').classList.add('on'); $('fondo').classList.add('on');
+  $('menuCont').innerHTML = `<h1 style="font-size:22px">¿Qué día pagaste ${esc(p.n)}?</h1><p class="note" style="margin:2px 0 0">Se apuntará en el calendario ese día.</p>
+    <form id="fDiaPago" style="display:grid;gap:8px;margin-top:10px"><input id="dpFecha" type="date" min="${mes}-01" max="${mes}-${String(fin).padStart(2,'0')}" value="${mes}-01"><div class="err" id="mErr"></div><button class="btn pink">✓ Marcar como pagado</button></form>`;
+}
 let menuCtx = null;   // { tipo:'ej', i } o { tipo:'rut' }
 function abrirMenu(ctx){ menuCtx = ctx; pintarMenu(); $('menuHoja').classList.add('on'); $('fondo').classList.add('on'); }
 function cerrarMenu(){ $('menuHoja').classList.remove('on'); if(!$('hoja').classList.contains('on')) $('fondo').classList.remove('on'); menuCtx = null; }
@@ -1277,7 +1294,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-08-1';
+const APP_VERSION = '2026-12-09-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
