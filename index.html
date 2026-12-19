@@ -1046,7 +1046,10 @@ document.addEventListener('submit', e => {
     if(menuCtx.tipo==='tar'){ const x = estado.tareas.find(t=>t.id===menuCtx.id); if(x) x.t = n; cerrarMenu(); guardar(); pintar(); return; }
     if(menuCtx.tipo==='hab'){ const h = estado.habitos.find(x=>x.id===menuCtx.id); if(h) h.n = n; cerrarMenu(); guardar(); pintar(); return; }
     const r = rutActual();
-    if(menuCtx.tipo==='ej'){ const viejo = r.ej[menuCtx.i]; r.ej[menuCtx.i] = n; estado.entrenos.forEach(w=>{ if(w.ej===viejo && w.rut===r.id) w.ej = n; }); if(abiertoP===viejo) abiertoP = n; }
+    if(menuCtx.tipo==='ej'){ const viejo = r.ej[menuCtx.i], otro = e.submitter && e.submitter.dataset.otro; r.ej[menuCtx.i] = n;
+      // mismo ejercicio: todo su historial pasa al nombre nuevo · otro ejercicio: los días anteriores se quedan con el nombre viejo (solo lo de hoy pasa al nuevo)
+      estado.entrenos.forEach(w=>{ if(w.ej===viejo && w.rut===r.id && (!otro || w.fecha===fechaGym())) w.ej = n; });
+      delete valores[n]; delete valores[viejo]; if(abiertoP===viejo && !otro) abiertoP = n; }
     else r.n = n;
     cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fAdd'){
@@ -1154,7 +1157,9 @@ function pintarMenu(renombrar){
   if(menuCtx.tipo==='ej'){
     const i = menuCtx.i, e = r.ej[i];
     $('menuCont').innerHTML = renombrar
-      ? `<h1 style="font-size:22px">Cambiar nombre</h1><form id="fRen" style="display:grid;gap:8px;margin-top:10px"><input id="mNom" value="${esc(e)}" maxlength="40"><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`
+      ? `<h1 style="font-size:22px">Cambiar nombre</h1><form id="fRen" style="display:grid;gap:8px;margin-top:10px"><input id="mNom" value="${esc(e)}" maxlength="40"><div class="err" id="mErr"></div>
+          <button class="btn pink">Es el mismo ejercicio<small style="display:block;font-size:12px;font-weight:700;opacity:.9">solo corrijo el nombre · se queda su historial</small></button>
+          <button class="btn" data-otro="1" style="background:var(--pl);color:var(--plink)">Es otro ejercicio<small style="display:block;font-size:12px;font-weight:700;opacity:.85">empieza de cero · lo de antes sigue con «${esc(e)}»</small></button></form>`
       : `<h1 style="font-size:22px">${esc(e)}</h1>
         <button class="mopt" data-m="ren">✎ Cambiar nombre</button>
         <button class="mopt" data-m="rango">🎯 Series y repeticiones (${seriesDe(e)}${rangoDe(e)?' × '+rangoDe(e).txt:''})</button>
@@ -1304,7 +1309,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-19-1';
+const APP_VERSION = '2026-12-19-2';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
