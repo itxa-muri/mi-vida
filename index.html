@@ -1117,9 +1117,22 @@ function abrirEjDia(k){ const i = k.lastIndexOf('|'), ej = k.slice(0,i), f = k.s
           : `<input data-sreps="${w.id}" type="number" inputmode="numeric" min="1" value="${w.reps}" aria-label="Repes serie ${k+1}">`}
         <input data-skg="${w.id}" inputmode="decimal" value="${kgTxt(w.kg)}" aria-label="Kilos serie ${k+1}">
         <button type="button" data-quitafila="${w.id}" aria-label="Borrar serie ${k+1}" style="border:0;background:none;font-size:20px;color:var(--soft)">✕</button></div>`).join('')}
-      <div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
+      <div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>
+    <div style="margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line)">
+      <b style="font-size:15px">¿Estas series son de otro ejercicio?</b>
+      <p class="note" style="margin:2px 0 8px">Escribe o elige el ejercicio y se moverán allí (solo las de este día).</p>
+      <div style="display:flex;gap:8px"><input id="mvNom" list="mvLista" placeholder="Ej. Prensa" maxlength="40" style="flex:1">
+        <button type="button" class="btn" data-moverdia="1" style="background:var(--pl);color:var(--plink);min-width:90px">Mover</button></div>
+      <datalist id="mvLista">${[...new Set([...estado.rutinas.flatMap(r=>r.ej), ...estado.entrenos.map(w=>w.ej)])].filter(x=>x!==ej).sort().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+      <div class="err" id="mvErr"></div></div>`;
 }
 document.addEventListener('click', e => { const c = e.target.closest('[data-editdia]'); if(c && !e.target.closest('button')) abrirEjDia(c.dataset.editdia); });
+document.addEventListener('click', e => { if(!e.target.closest('[data-moverdia]') || !menuCtx || menuCtx.tipo!=='sets') return;
+  const { ej, f } = menuCtx, n = $('mvNom').value.trim();
+  if(!n){ $('mvErr').textContent = 'Escribe a qué ejercicio las quieres mover'; return; }
+  if(n===ej){ $('mvErr').textContent = 'Ya están en ese ejercicio'; return; }
+  estado.entrenos.forEach(w=>{ if(w.ej===ej && w.fecha===f) w.ej = n; });   // solo las series de ese día
+  delete valores[ej]; delete valores[n]; cerrarMenu(); guardar(); pintar(); });
 function abrirDiaPago(p, mes){
   const fin = new Date(+mes.slice(0,4), +mes.slice(5,7), 0).getDate();
   menuCtx = { tipo:'diapago', id:p.id, mes }; $('menuHoja').classList.add('on'); $('fondo').classList.add('on');
@@ -1309,7 +1322,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-19-2';
+const APP_VERSION = '2026-12-19-3';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
