@@ -564,8 +564,11 @@ const rutActual = () => rutPorId(rutSel) || rutHoy();
 const corteHoy = () => (estado.finEntreno && estado.finEntreno.fecha===hoyISO()) ? estado.finEntreno.t : -1;
 const fechaGym = () => diaApuntar || hoyISO();   // hoy, o el día pasado que has elegido
 const seriesAbiertas = () => diaApuntar ? estado.entrenos.filter(w=>w.fecha===diaApuntar) : estado.entrenos.filter(w=>w.fecha===hoyISO() && (w.t||0) > corteHoy());
+const UNI_BASE = /b[uú]lgar|step|patada|unilateral|una pierna|un brazo|alterno|zancada|extensi[oó]n de cadera/i;
+function esUni(e){ const u = (estado.unilat||{})[e]; return u ?? UNI_BASE.test(e); }   // ¿se apunta izquierda y derecha por separado?
+function repsTxt(x){ return x.ri!=null && x.ri!==x.rd ? `I ${x.ri} · D ${x.rd}` : x.reps; }   // «I 10 · D 9» si cada lado hizo distintas
 function ultimaSerie(ej){ const l = estado.entrenos.filter(w=>w.ej===ej); return l.length ? l.at(-1) : null; }
-function valoresDe(ej){ if(!valores[ej]){ const u = ultimaSerie(ej); valores[ej] = { reps: u ? u.reps : 10, kg: u ? u.kg : 0 }; } return valores[ej]; }
+function valoresDe(ej){ if(!valores[ej]){ const u = ultimaSerie(ej); valores[ej] = { reps: u ? u.reps : 10, kg: u ? u.kg : 0 }; valores[ej].ri = u?.ri ?? valores[ej].reps; valores[ej].rd = u?.rd ?? valores[ej].reps; } return valores[ej]; }
 function filaHabito(h, f){
   const on = marcadosDe(f).includes(h.id);
   return `<div class="item ${on?'done':''}"><button class="check ${on?'on':''}" data-hab="${h.id}" data-f="${f}" aria-label="Marcar ${esc(h.n)}">${on?'✓':''}</button>
@@ -667,7 +670,7 @@ function pintarGym(){
       + (l.length ? '' : `<div class="empty" style="margin-top:10px">${diaSemSel > hoyISO() ? 'Este día aún no ha llegado 🗓️' : 'Este día no entrenaste 😴'}</div>`)
       + ejs.map(e=>{ const sets = l.filter(w=>w.ej===e);
         return `<div class="excard" data-editdia="${esc(e)}|${diaSemSel}" style="cursor:pointer"><div class="exrow"><b>${esc(e)}</b><span class="tag" style="background:var(--bg)">${sets.length} serie${sets.length>1?'s':''} ✓</span></div>
-          <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${x.reps} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('')
+          <div class="pills">${sets.map((x,k)=>`<span class="pill" style="padding-right:10px">${k+1}ª · ${repsTxt(x)} × ${kgTxt(x.kg)} kg${x.nota?' · '+esc(x.nota):''}</span>`).join('')}</div></div>`; }).join('')
       + (l.length ? `<p class="note" style="margin:2px 0 0">Toca un ejercicio para cambiar sus series.</p>` : '');
     if(diaSemSel < hoyISO()) $('ejercicios').innerHTML += `<button class="apuntar" data-apuntaren="${diaSemSel}" style="margin-top:4px;background:var(--pl)">+ Añadir series a este día</button>`;
     $('gymNota').textContent = '';
@@ -684,8 +687,8 @@ function pintarGym(){
     const ok = guardadoEj===e;
     return `<div class="excard"><div class="exrow"><b>${E}</b><button class="dots sm" data-ejmenu="${i}" aria-label="Opciones de ${E}">⋯</button>${sets.length?(n=>`<span class="tag" style="background:var(--bg)">${n}/${seriesDe(e)} series${n>=seriesDe(e)?' ✓':''}</span>`)(sets.filter(w=>!/aproximaci/i.test(w.nota||'')).length):''}</div>
       ${rangoTxt(e)}${sets.length ? '' : consejoHtml(e)}
-      ${sets.length ? `<div class="pills">${sets.map((x,k)=>`<span class="pill ${x.id===recien?'nueva':''}">${k+1}ª · ${x.reps} × ${String(x.kg).replace('.',',')} kg${x.nota?' · '+esc(x.nota):''}<button data-delset="${x.id}" aria-label="Borrar serie">×</button></span>`).join('')}</div>` : ''}
-      ${open ? `<div class="step"><span>Repeticiones</span><span class="ctl"><button data-mas="reps" data-ej="${E}" data-n="-1" aria-label="Menos repeticiones">−</button><input class="num" data-val="reps" data-ej="${E}" inputmode="numeric" aria-label="Repeticiones" value="${v.reps}"><button data-mas="reps" data-ej="${E}" data-n="1" aria-label="Más repeticiones">+</button></span></div>
+      ${sets.length ? `<div class="pills">${sets.map((x,k)=>`<span class="pill ${x.id===recien?'nueva':''}">${k+1}ª · ${repsTxt(x)} × ${String(x.kg).replace('.',',')} kg${x.nota?' · '+esc(x.nota):''}<button data-delset="${x.id}" aria-label="Borrar serie">×</button></span>`).join('')}</div>` : ''}
+      ${open ? (esUni(e) ? [['ri','izquierda'],['rd','derecha']].map(([c,t])=>`<div class="step"><span>Repes ${t}</span><span class="ctl"><button data-mas="${c}" data-ej="${E}" data-n="-1" aria-label="Menos repes ${t}">−</button><input class="num" data-val="${c}" data-ej="${E}" inputmode="numeric" aria-label="Repes ${t}" value="${v[c]}"><button data-mas="${c}" data-ej="${E}" data-n="1" aria-label="Más repes ${t}">+</button></span></div>`).join('') : `<div class="step"><span>Repeticiones</span><span class="ctl"><button data-mas="reps" data-ej="${E}" data-n="-1" aria-label="Menos repeticiones">−</button><input class="num" data-val="reps" data-ej="${E}" inputmode="numeric" aria-label="Repeticiones" value="${v.reps}"><button data-mas="reps" data-ej="${E}" data-n="1" aria-label="Más repeticiones">+</button></span></div>`) + `
         <div class="step"><span>Kilos</span><span class="ctl"><button data-mas="kg" data-ej="${E}" data-n="-2.5" aria-label="Menos kilos">−</button><input class="num" data-val="kg" data-ej="${E}" inputmode="decimal" aria-label="Kilos" value="${String(v.kg).replace('.',',')}"><button data-mas="kg" data-ej="${E}" data-n="2.5" aria-label="Más kilos">+</button></span></div>
         ${notasHtml(e)}
         <button class="apuntar ${ok?'guardado':'listo'}" data-guardaserie="${E}">${ok ? `✓ ¡Serie ${sets.length} guardada!` : `✓ Apuntar serie ${sets.length+1}`}</button>
@@ -797,7 +800,7 @@ function pintarProgreso(){
       const op = diasAbiertos.has(e+'|'+f);
       return `<div class="dia ${op?'open':''}"><button class="diah" data-diap="${esc(e+'|'+f)}" aria-expanded="${op}"><b>${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</b><span style="white-space:nowrap">${l.length} serie${l.length>1?'s':''} <i class="fl">›</i></span></button>
         ${op ? `<div class="tabla"><span class="th">Serie</span><span class="th">Repes</span><span class="th">Kilos</span>
-        ${l.map((w,k)=>`<span class="n">${k+1}</span><span>${w.reps}</span><span class="${w.kg===top?'top':''}">${kgTxt(w.kg)} kg${w.nota?`<small>${esc(w.nota)}</small>`:''}</span>`).join('')}</div>
+        ${l.map((w,k)=>`<span class="n">${k+1}</span><span>${repsTxt(w)}</span><span class="${w.kg===top?'top':''}">${kgTxt(w.kg)} kg${w.nota?`<small>${esc(w.nota)}</small>`:''}</span>`).join('')}</div>
         <button class="borradia" data-editdiab="${esc(e+'|'+f)}" style="color:var(--plink)">Cambiar series</button>
         <button class="borradia" data-borradia="${f}">✕ Borrar el entreno de este día</button>` : ''}</div>`; }).join('')}
     ${todosDias.length > diasVer ? `<button class="vermas" data-vermas="1">Ver más días (${todosDias.length - diasVer})</button>` : ''}`;
@@ -971,6 +974,7 @@ document.addEventListener('click', e => {
     cerrarMenu(); guardar(); pintar(); return; }
   if(d.m){ const r = rutActual();
     if(d.m==='ren'){ pintarMenu(true); return; }
+    if(d.m==='uni'){ const e = r.ej[menuCtx.i]; (estado.unilat || (estado.unilat = {}))[e] = !esUni(e); guardar(); pintarGym(); pintarMenu(); return; }
     if(d.m==='rango'){ const e = r.ej[menuCtx.i], rg = rangoDe(e);
       $('menuCont').innerHTML = `<h1 style="font-size:22px">Series y repeticiones</h1><p class="note" style="margin:4px 0 0">Cuando llegues al máximo en todas las series, la app te dirá que subas de peso.</p>
         <form id="fRango" style="display:grid;gap:8px;margin-top:10px"><label class="lab">Series<input id="rSer" type="number" inputmode="numeric" min="1" max="10" value="${seriesDe(e)}"></label><div class="row"><label class="lab">Repes mínimo<input id="rMin" type="number" inputmode="numeric" min="1" value="${rg?rg.min:8}"></label><label class="lab">Repes máximo<input id="rMax" type="number" inputmode="numeric" min="1" value="${rg?rg.max:10}"></label></div><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
@@ -983,10 +987,11 @@ document.addEventListener('click', e => {
   if(d.rut){ rutSel = d.rut; abierto = null; pintarGym(); return; }
   if(d.editar){ editando = !editando; pintarGym(); if(!editando) pintar(); return; }
   if(d.abrir){ abierto = d.abrir==='__' ? null : d.abrir; guardadoEj = null; pintarGym(); return; }
-  if(d.mas){ const v = valoresDe(d.ej); v[d.mas] = Math.max(d.mas==='reps'?1:0, Math.round((v[d.mas] + +d.n)*10)/10); pintarGym(); return; }
+  if(d.mas){ const v = valoresDe(d.ej); v[d.mas] = Math.max(d.mas==='kg'?0:1, Math.round((v[d.mas] + +d.n)*10)/10); pintarGym(); return; }
   if(d.guardaserie){ const v = valoresDe(d.guardaserie); recien = nuevoId(); guardadoEj = d.guardaserie;
     const nota = notaSel[d.guardaserie]; delete notaSel[d.guardaserie];   // la nota vale solo para esta serie
-    estado.entrenos.push({id:recien, fecha:fechaGym(), ej:d.guardaserie, reps:v.reps, kg:v.kg, rut:rutActual()?.id, t:Date.now(), ...(nota ? { nota } : {})});
+    const uni = esUni(d.guardaserie);   // unilateral: guarda cada lado y, como repes de la serie, el lado que hizo menos
+    estado.entrenos.push({id:recien, fecha:fechaGym(), ej:d.guardaserie, reps: uni ? Math.min(v.ri, v.rd) : v.reps, ...(uni ? { ri:v.ri, rd:v.rd } : {}), kg:v.kg, rut:rutActual()?.id, t:Date.now(), ...(nota ? { nota } : {})});
     const n = estado.entrenos.filter(w=>w.fecha===fechaGym() && w.ej===d.guardaserie).length;
     try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} if(!diaApuntar) empezarDescanso(); }
   else if(d.nuevarut){ const r = { id:nuevoId(), n:'Nueva rutina', ej:[] }; estado.rutinas.push(r); rutSel = r.id; editando = true; }
@@ -1022,12 +1027,14 @@ document.addEventListener('submit', e => {
     if(!(ns>=1 && ns<=10)){ $('mErr').textContent = 'Pon entre 1 y 10 series'; return; }
     (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; (estado.series || (estado.series = {}))[e] = ns; cerrarMenu(); guardar(); pintarGym(); return; }
   if(f.id==='fSets'){ const { ej, f:fe } = menuCtx, filas = [...f.querySelectorAll('[data-fila]')].map(x=>x.dataset.fila), cambios = [];
-    for(const id of filas){ const r = Math.round(+f.querySelector(`[data-sreps="${id}"]`).value), kv = f.querySelector(`[data-skg="${id}"]`).value.trim(), k = +kv.replace(',', '.');
+    for(const id of filas){ const ci = f.querySelector(`[data-sri="${id}"]`), cd = f.querySelector(`[data-srd="${id}"]`);
+      const ri = ci ? Math.round(+ci.value) : null, rd = cd ? Math.round(+cd.value) : null;
+      const r = ci ? Math.min(ri, rd) : Math.round(+f.querySelector(`[data-sreps="${id}"]`).value), kv = f.querySelector(`[data-skg="${id}"]`).value.trim(), k = +kv.replace(',', '.');
       if(!(r>=1)) { $('mErr').textContent = 'Pon las repeticiones en todas las series'; return; }
       if(kv==='' || !(k>=0)) { $('mErr').textContent = 'Pon los kilos en todas las series (con coma si hace falta, ej. 6,8)'; return; }
-      cambios.push([id, r, Math.round(k*100)/100]); }
+      cambios.push([id, r, Math.round(k*100)/100, ri, rd]); }
     estado.entrenos = estado.entrenos.filter(w=>!(w.ej===ej && w.fecha===fe) || filas.includes(w.id));
-    cambios.forEach(([id,r,k])=>{ const w = estado.entrenos.find(x=>x.id===id); if(w){ w.reps = r; w.kg = k; } });
+    cambios.forEach(([id,r,k,ri,rd])=>{ const w = estado.entrenos.find(x=>x.id===id); if(w){ w.reps = r; w.kg = k; if(ri!=null){ w.ri = ri; w.rd = rd; } } });
     cerrarMenu(); guardar(); pintar(); return; }
   if(f.id==='fDiaPago'){ const { id, mes } = menuCtx, v = $('dpFecha').value;
     if(!v || v.slice(0,7)!==mes){ $('mErr').textContent = 'Elige un día de ese mes'; return; }
@@ -1097,12 +1104,14 @@ function mostrarDeshacer(t){ const x = $('deshacer'); x.querySelector('span').te
 /* --- Menú ⋯ de ejercicios y rutinas --- */
 function abrirEjDia(k){ const i = k.lastIndexOf('|'), ej = k.slice(0,i), f = k.slice(i+1);
   const l = estado.entrenos.filter(w=>w.ej===ej && w.fecha===f); if(!l.length) return;
+  const uni = esUni(ej) || l.some(w=>w.ri!=null), cols = uni ? '40px 1fr 1fr 1fr 34px' : '40px 1fr 1fr 40px';
   menuCtx = { tipo:'sets', ej, f }; $('menuHoja').classList.add('on'); $('fondo').classList.add('on');
   $('menuCont').innerHTML = `<h1 style="font-size:22px">${esc(ej)}</h1><p class="note" style="margin:2px 0 0">${(t=>t[0].toUpperCase()+t.slice(1))(fechaBonita(f,{weekday:'long',day:'numeric',month:'short'}))}</p>
     <form id="fSets" style="display:grid;gap:8px;margin-top:10px">
-      <div style="display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:8px;align-items:center;font-size:13px;font-weight:800;color:var(--soft)"><span>Serie</span><span>Repes</span><span>Kilos</span><span></span></div>
-      ${l.map((w,k)=>`<div data-fila="${w.id}" style="display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:8px;align-items:center"><b style="text-align:center">${k+1}ª</b>
-        <input data-sreps="${w.id}" type="number" inputmode="numeric" min="1" value="${w.reps}" aria-label="Repes serie ${k+1}">
+      <div style="display:grid;grid-template-columns:${cols};gap:8px;align-items:center;font-size:13px;font-weight:800;color:var(--soft)"><span>Serie</span>${uni ? '<span>Izq.</span><span>Der.</span>' : '<span>Repes</span>'}<span>Kilos</span><span></span></div>
+      ${l.map((w,k)=>`<div data-fila="${w.id}" style="display:grid;grid-template-columns:${cols};gap:8px;align-items:center"><b style="text-align:center">${k+1}ª</b>
+        ${uni ? `<input data-sri="${w.id}" type="number" inputmode="numeric" min="1" value="${w.ri ?? w.reps}" aria-label="Repes izquierda serie ${k+1}"><input data-srd="${w.id}" type="number" inputmode="numeric" min="1" value="${w.rd ?? w.reps}" aria-label="Repes derecha serie ${k+1}">`
+          : `<input data-sreps="${w.id}" type="number" inputmode="numeric" min="1" value="${w.reps}" aria-label="Repes serie ${k+1}">`}
         <input data-skg="${w.id}" inputmode="decimal" value="${kgTxt(w.kg)}" aria-label="Kilos serie ${k+1}">
         <button type="button" data-quitafila="${w.id}" aria-label="Borrar serie ${k+1}" style="border:0;background:none;font-size:20px;color:var(--soft)">✕</button></div>`).join('')}
       <div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
@@ -1149,6 +1158,7 @@ function pintarMenu(renombrar){
       : `<h1 style="font-size:22px">${esc(e)}</h1>
         <button class="mopt" data-m="ren">✎ Cambiar nombre</button>
         <button class="mopt" data-m="rango">🎯 Series y repeticiones (${seriesDe(e)}${rangoDe(e)?' × '+rangoDe(e).txt:''})</button>
+        <button class="mopt" data-m="uni">↔ Apuntar izquierda y derecha: <b>${esUni(e) ? 'Sí' : 'No'}</b></button>
         <button class="mopt" data-m="sube" ${i===0?'disabled':''}>↑ Subir</button>
         <button class="mopt" data-m="baja" ${i===r.ej.length-1?'disabled':''}>↓ Bajar</button>
         <button class="mopt rojo" data-m="quita">✕ Quitar de la rutina</button>`;
@@ -1262,7 +1272,7 @@ $('selRutP').addEventListener('change', e => { rutProg = e.target.value; abierto
 $('selEjP').addEventListener('change', e => { abiertoP = e.target.value; diasVer = 5; pintarProgreso(); });
 // Escribir repes o kilos a mano (acepta coma: 42,5)
 document.addEventListener('input', e => { const t = e.target; if(!t.classList || !t.classList.contains('num')) return;
-  const n = parseFloat(t.value.replace(',', '.')); if(!isNaN(n) && n >= 0) valoresDe(t.dataset.ej)[t.dataset.val] = t.dataset.val==='reps' ? Math.round(n) : Math.round(n*100)/100; });
+  const n = parseFloat(t.value.replace(',', '.')); if(!isNaN(n) && n >= 0) valoresDe(t.dataset.ej)[t.dataset.val] = t.dataset.val!=='kg' ? Math.round(n) : Math.round(n*100)/100; });
 document.addEventListener('focusin', e => { if(e.target.classList && e.target.classList.contains('num')) setTimeout(()=>e.target.select(), 0); });
 $('selRut').addEventListener('change', e => {
   rutSel = e.target.value; abierto = null; diaSemSel = null; pintarGym();
@@ -1294,7 +1304,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-09-1';
+const APP_VERSION = '2026-12-19-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
