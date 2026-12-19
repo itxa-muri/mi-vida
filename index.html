@@ -977,7 +977,7 @@ document.addEventListener('click', e => {
     if(d.m==='uni'){ const e = r.ej[menuCtx.i]; (estado.unilat || (estado.unilat = {}))[e] = !esUni(e); guardar(); pintarGym(); pintarMenu(); return; }
     if(d.m==='rango'){ const e = r.ej[menuCtx.i], rg = rangoDe(e);
       $('menuCont').innerHTML = `<h1 style="font-size:22px">Series y repeticiones</h1><p class="note" style="margin:4px 0 0">Cuando llegues al máximo en todas las series, la app te dirá que subas de peso.</p>
-        <form id="fRango" style="display:grid;gap:8px;margin-top:10px"><label class="lab">Series<input id="rSer" type="number" inputmode="numeric" min="1" max="10" value="${seriesDe(e)}"></label><div class="row"><label class="lab">Repes mínimo<input id="rMin" type="number" inputmode="numeric" min="1" value="${rg?rg.min:8}"></label><label class="lab">Repes máximo<input id="rMax" type="number" inputmode="numeric" min="1" value="${rg?rg.max:10}"></label></div><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
+        <form id="fRango" style="display:grid;gap:8px;margin-top:10px"><label class="lab">Series en «${esc(r.n)}»<input id="rSer" type="number" inputmode="numeric" min="1" max="10" value="${seriesDe(e)}"></label><div class="row"><label class="lab">Repes mínimo<input id="rMin" type="number" inputmode="numeric" min="1" value="${rg?rg.min:8}"></label><label class="lab">Repes máximo<input id="rMax" type="number" inputmode="numeric" min="1" value="${rg?rg.max:10}"></label></div><div class="err" id="mErr"></div><button class="btn pink">Guardar</button></form>`;
       return; }
     if(d.m==='sube' || d.m==='baja'){ const i = menuCtx.i, j = d.m==='sube' ? i-1 : i+1; [r.ej[i], r.ej[j]] = [r.ej[j], r.ej[i]]; menuCtx.i = j; guardar(); pintarGym(); pintarMenu(); return; }
     if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = d.m==='quita' ? '¿Seguro? Toca otra vez para quitarlo' : '¿Seguro? Toca otra vez para borrarla'; return; }
@@ -1025,7 +1025,8 @@ document.addEventListener('submit', e => {
     if(!(a>=1 && z>=a)){ $('mErr').textContent = 'El máximo tiene que ser igual o mayor que el mínimo'; return; }
     const e = rutActual().ej[menuCtx.i], ns = Math.round(+$('rSer').value);
     if(!(ns>=1 && ns<=10)){ $('mErr').textContent = 'Pon entre 1 y 10 series'; return; }
-    (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; (estado.series || (estado.series = {}))[e] = ns; cerrarMenu(); guardar(); pintarGym(); return; }
+    (estado.rangos || (estado.rangos = {}))[e] = `${a}-${z}`; (estado.series || (estado.series = {}))[rutActual().id+'|'+e] = ns; cerrarMenu();   // las series se guardan solo para esta rutina
+    guardar(); pintarGym(); return; }
   if(f.id==='fSets'){ const { ej, f:fe } = menuCtx, filas = [...f.querySelectorAll('[data-fila]')].map(x=>x.dataset.fila), cambios = [];
     for(const id of filas){ const ci = f.querySelector(`[data-sri="${id}"]`), cd = f.querySelector(`[data-srd="${id}"]`);
       const ri = ci ? Math.round(+ci.value) : null, rd = cd ? Math.round(+cd.value) : null;
@@ -1207,7 +1208,7 @@ function rangoDe(e){ const t = (estado.rangos||{})[e] ?? rangoBase(e); const m =
 // series recomendadas: 4 en los ejercicios principales (los que más hacen crecer), 3 en el resto
 const SERIES_INI = { 'Hip thrust':4, 'Press de banca':4, 'Elevaciones laterales':4 };
 const seriesBase = e => SERIES_INI[e] ?? Object.entries(SERIES_INI).find(([k])=>normal(k)===normal(e))?.[1] ?? 3;
-const seriesDe = e => (estado.series||{})[e] ?? seriesBase(e);   // si la usuaria lo cambia, manda lo suyo
+const seriesDe = e => { const m = estado.series||{}, r = rutActual(); return (r && m[r.id+'|'+e]) ?? m[e] ?? seriesBase(e); };   // primero lo de esta rutina (el mismo ejercicio puede tener distintas series en cada rutina), luego lo general
 function rangoTxt(e){ const r = rangoDe(e); return `<p class="rango">🎯 ${seriesDe(e)} series${r ? ` × ${r.txt} repes` : ''}</p>`; }
 const salto = kg => kg >= 20 ? 2.5 : kg >= 8 ? 1 : 0.5;     // cuánto subir según el peso
 function consejo(e){
@@ -1322,7 +1323,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-19-3';
+const APP_VERSION = '2026-12-19-4';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
