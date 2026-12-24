@@ -1056,7 +1056,7 @@ document.addEventListener('click', e => {
       else if(papelera.tarea){ estado.tareas.splice(papelera.i, 0, papelera.tarea); }
       else if(papelera.ej){ const r = rutPorId(papelera.rut); if(r) r.ej.splice(papelera.i, 0, papelera.ej); }
       papelera = null; guardar(); pintar(); } $('deshacer').classList.remove('on'); return; }
-  if(d.terminar){ clearInterval(relojD); $('descanso').classList.remove('on'); const n = seriesAbiertas().length, seg = cronoSeg();
+  if(d.terminar){ pararDescanso(); const n = seriesAbiertas().length, seg = cronoSeg();
     if(seg > 0) (estado.sesiones || (estado.sesiones = [])).push({ fecha:hoyISO(), rut:rutActual()?.id, seg:Math.round(seg) });
     estado.crono = { inicio:null, acum:0 };
     estado.finEntreno = { fecha:hoyISO(), t:Date.now() };
@@ -1430,16 +1430,27 @@ function tiempoEntreno(l){ const ts = l.map(w=>w.t||0).filter(Boolean); if(!ts.l
   const m = Math.max(0, Math.round((Date.now() - Math.min(...ts))/60000)); return m < 60 ? `${m} min` : `${Math.floor(m/60)} h ${m%60}`; }
 setInterval(()=>{ const x = $('eTiempo'); if(x) x.textContent = tiempoEntreno(seriesAbiertas()); }, 30000);
 /* --- Cronómetro de descanso --- */
-let finDescanso = 0, relojD = null;
-function empezarDescanso(){ finDescanso = Date.now() + (estado.descanso || 180)*1000; $('descanso').classList.remove('fin'); $('descanso').classList.add('on'); clearInterval(relojD); relojD = setInterval(tickDescanso, 250); tickDescanso(); }
+let finDescanso = 0, relojD = null, ocultaD = null;   // ocultaD: el aviso que esconde la barra al acabar
+// guardamos en el móvil a qué hora acaba el descanso, para no perderlo si el iPhone recarga la app
+function guardaFinD(){ try{ finDescanso ? localStorage.setItem('finDescanso', finDescanso) : localStorage.removeItem('finDescanso'); }catch(e){} }
+function pararDescanso(){ clearInterval(relojD); clearTimeout(ocultaD); finDescanso = 0; guardaFinD(); $('descanso').classList.remove('on'); }
+function arrancarReloj(){ clearTimeout(ocultaD); $('descanso').classList.remove('fin'); $('descanso').classList.add('on'); clearInterval(relojD); relojD = setInterval(tickDescanso, 250); tickDescanso(); }
+function empezarDescanso(){ finDescanso = Date.now() + (estado.descanso || 180)*1000; guardaFinD(); arrancarReloj(); }
 function tickDescanso(){ const s = Math.ceil((finDescanso - Date.now())/1000);
   if(s > 0){ $('dTiempo').textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; return; }
-  clearInterval(relojD); $('dTiempo').textContent = '¡A por la siguiente! 💪'; $('descanso').classList.add('fin');
+  clearInterval(relojD); if(!finDescanso) return; finDescanso = 0; guardaFinD();
+  $('dTiempo').textContent = '¡A por la siguiente! 💪'; $('descanso').classList.add('fin');
   try{ navigator.vibrate && navigator.vibrate([200,100,200]); }catch(e){}
-  setTimeout(()=>$('descanso').classList.remove('on'), 4000); }
+  clearTimeout(ocultaD); ocultaD = setTimeout(()=>$('descanso').classList.remove('on'), 4000); }
+// al abrir o volver a la app: si había un descanso a medias, lo volvemos a enseñar con el tiempo que queda
+function recuperarDescanso(){ let f = 0; try{ f = +localStorage.getItem('finDescanso') || 0; }catch(e){}
+  if(f > Date.now()){ finDescanso = f; arrancarReloj(); } else if(f){ finDescanso = 0; guardaFinD(); } }
+recuperarDescanso();
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible'){ if(finDescanso) tickDescanso(); else recuperarDescanso(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-desc]'); if(!b) return; const v = b.dataset.desc;
-  if(v==='saltar'){ clearInterval(relojD); $('descanso').classList.remove('on'); return; }
-  finDescanso += (+v)*1000; estado.descanso = Math.min(600, Math.max(15, (estado.descanso || 180) + (+v))); guardar(); tickDescanso(); });
+  if(v==='saltar'){ pararDescanso(); return; }
+  if(!finDescanso) return;   // el descanso ya había acabado
+  finDescanso += (+v)*1000; guardaFinD(); estado.descanso = Math.min(600, Math.max(15, (estado.descanso || 180) + (+v))); guardar(); tickDescanso(); });
 let tt; function aviso(t){ const x = $('toast'); x.textContent = t; x.classList.add('on'); clearTimeout(tt); tt = setTimeout(()=>x.classList.remove('on'), 1800); }
 function pintarRuts(){ const toca = rutHoy(); [...$('selRut').options].forEach((o,i)=>{ const x = rutPorId(o.value); if(x) o.textContent = x.n; }); }
 $('selRutP').addEventListener('change', e => { rutProg = e.target.value; abiertoP = null; diasVer = 5; pintarProgreso(); });
@@ -1478,7 +1489,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-19-7';
+const APP_VERSION = '2026-12-24-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
