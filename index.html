@@ -1351,7 +1351,7 @@ function pintarMenu(renombrar){
 const RANGOS_INI = {   // rangos recomendados para ganar músculo: compuestos más pesados, aislamiento con más repes
   'Hip thrust':'8-12', 'Peso muerto rumano':'8-12', 'Búlgaras':'8-12', 'Curl femoral':'10-15', 'Abducciones':'15-20',
   'Jalón al pecho':'8-12', 'Pullover':'10-15', 'Remo unilateral':'8-12', 'Remo en polea':'8-12', 'hiperextensiones':'10-15',
-  'Face pull cuerda en polea':'12-20', 'Face pull':'12-20', 'Curl inclinado mancuernas':'10-15',
+  'Face pull cuerda en polea':'12-20', 'Face pull':'12-20', 'Aperturas posteriores':'12-20', 'Pájaros':'12-20', 'Contractora inversa':'12-20', 'Curl inclinado mancuernas':'10-15',
   'Prensa':'8-12', 'Goblet squat':'10-15', 'Extensión de cuádriceps':'12-15', 'Gemelo de pie o máquina':'12-20',
   'Press de banca':'6-10', 'Press inclinado':'8-12', 'Aperturas':'12-15', 'Elevaciones laterales':'12-20', 'Extensión tríceps polea':'10-15',
   'Press en máquina':'8-12', 'Press de hombro':'8-12', 'Press militar':'6-10', 'Fondos':'8-12', 'Sentadilla':'6-10',
@@ -1489,7 +1489,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2026-12-24-1';
+const APP_VERSION = '2026-12-31-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
