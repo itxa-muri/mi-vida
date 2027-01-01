@@ -1489,7 +1489,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2027-01-01-1';
+const APP_VERSION = '2027-01-01-2';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1613,24 +1613,12 @@ function pintarCuerpo(){
   const pts = ult.map((x,i)=>[ult.length>1 ? 6 + i*(W-12)/(ult.length-1) : W/2, H-6 - (x.kg-mn)/rg*(H-12)]);
   const linea = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="margin-left:auto"><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>`).join('')}</svg>`;
   const ant = L.length > 1 ? L.at(-2) : null, dif = ant ? Math.round((u.kg-ant.kg)*10)/10 : 0;
-  // 2. CALORÍAS por pasos (últimos 7 días)
-  const dias = [...Array(7)].map((_,i)=>{ const d = new Date(); d.setDate(d.getDate()-6+i); const f = iso(d); return kcalPasos((estado.pasos||{})[f]||0, u.kg); });
-  const mk = Math.max(...dias, 1), barras = dias.map((k,i)=>{ const h = Math.max(k?4:2, k/mk*44); return `<rect x="${4+i*21}" y="${48-h}" width="13" height="${h}" rx="3" fill="var(--acc)" opacity="${i===6?1:.45}"/>`; }).join('');
-  // 3. COMPOSICIÓN: último registro que la tenga
-  const c = [...L].reverse().find(x=>x.grasa || x.musculo);
-  const aro = c ? (()=>{ const g = c.grasa||0, m = c.musculo||0, R = 34, P = 2*Math.PI*R;
-    return `<svg viewBox="0 0 90 90" width="90" height="90" style="margin-left:auto"><circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--bg)" stroke-width="10"/>
-      <circle cx="45" cy="45" r="${R}" fill="none" stroke="var(--acc)" stroke-width="10" stroke-dasharray="${g/100*P} ${P}" transform="rotate(-90 45 45)"/>
-      <circle cx="45" cy="45" r="${R}" fill="none" stroke="#6ad08a" stroke-width="10" stroke-dasharray="${m/100*P} ${P}" stroke-dashoffset="${-g/100*P}" transform="rotate(-90 45 45)"/></svg>`; })() : '';
-  // 4. IMC = peso / altura² (en metros)
+  // IMC = peso / altura² (en metros)
   const imc = alt ? u.kg / Math.pow(alt/100, 2) : null;
   const zona = !imc ? '' : imc < 18.5 ? 'Peso bajo' : imc < 25 ? 'Saludable' : imc < 30 ? 'Sobrepeso' : 'Obesidad';
   const pos = imc ? Math.min(98, Math.max(2, (imc-14)/(40-14)*100)) : 0;     // la barra va de 14 a 40
   $('cuerpoCont').innerHTML = `
     <div class="ccard"><h3>Peso</h3><div class="big"><div><b>${kgTxt1(u.kg)}</b><small> kg</small>${ant ? `<div style="font-size:13px;font-weight:800">${dif>0?'+':''}${kgTxt1(dif)} kg desde el ${fechaBonita(ant.fecha,{day:'numeric',month:'short'})}</div>` : ''}</div>${linea}</div></div>
-    <div class="ccard"><h3>Calorías quemadas hoy</h3><div class="big"><div><b>${miles(dias[6])}</b><small> kcal</small><div style="font-size:12px;font-weight:700">aprox., por tus pasos</div></div><svg viewBox="0 0 150 50" width="150" height="50" style="margin-left:auto">${barras}</svg></div></div>
-    <div class="ccard"><h3>Composición corporal</h3>${c ? `<div class="big" style="margin-top:8px"><div style="font-weight:800;line-height:1.9"><span style="color:var(--acc)">●</span> Grasa <b style="font-size:18px">${c.grasa ? kgTxt1(c.grasa)+'%' : '–'}</b><br><span style="color:#6ad08a">●</span> Músculo <b style="font-size:18px">${c.musculo ? kgTxt1(c.musculo)+'%' : '–'}</b></div>${aro}</div>`
-      : `<p style="margin:8px 0 0;font-weight:700">Apunta tu % de grasa y músculo (de una báscula inteligente) para verlo aquí.</p>`}</div>
     ${imc ? `<div class="ccard"><h3>Tu IMC</h3><div class="big"><b>${kgTxt1(Math.round(imc*10)/10)}</b><small>${zona}</small></div>
       <div class="imcbar"><i style="left:${pos}%"></i></div><div class="imcleg"><span>Bajo</span><span>Saludable</span><span>Sobrepeso</span><span>Obesidad</span></div>
       <p style="margin:10px 0 0;font-size:12px;font-weight:700">Según tu peso y tu altura. Es orientativo: no distingue músculo de grasa.</p></div>` : ''}
