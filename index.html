@@ -1036,9 +1036,6 @@ document.addEventListener('click', e => {
   if(d.kdel){ const L = comidasHoy(true), i = L.findIndex(x=>x.id===d.kdel); if(i>=0) L.splice(i,1); guardar(); pintar(); return; }
   if(d.kform){ editPag = null; opciones = [d.kform]; abrirHoja(true); tipoAdd = d.kform; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.apuntarpeso){ editPag = null; opciones = ['peso']; abrirHoja(true); tipoAdd = 'peso'; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
-  if(d.borrarpesos){   // borra todos los pesos apuntados; hay que tocar dos veces para que no se borre sin querer
-    if(!b.classList.contains('seguro')){ b.classList.add('seguro'); b.textContent = '¿Seguro? Toca otra vez para borrar todos los pesos'; return; }
-    estado.pesos = []; guardar(); pintar(); aviso('Pesos borrados'); return; }
   if(d.apuntarpasos){ editPag = null; opciones = ['pasos']; abrirHoja(true); tipoAdd = 'pasos'; formAdd(); paso(2); setTimeout(()=>$('aTxt')?.focus(),260); return; }
   if(d.atras){ if(editPag || opciones.length===1){ abrirHoja(false); return; } paso(1); return; }
   if(d.editpag){ editPag = d.editpag; tipoAdd = 'pago'; abrirHoja(true); formAdd(); paso(2); return; }
@@ -1493,7 +1490,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2027-01-01-4';
+const APP_VERSION = '2027-01-01-5';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1626,8 +1623,7 @@ function pintarCuerpo(){
     ${imc ? `<div class="ccard"><h3>Tu IMC</h3><div class="big"><b>${kgTxt1(Math.round(imc*10)/10)}</b><small>${zona}</small></div>
       <div class="imcbar"><i style="left:${pos}%"></i></div><div class="imcleg"><span>Bajo</span><span>Saludable</span><span>Sobrepeso</span><span>Obesidad</span></div>
       <p style="margin:10px 0 0;font-size:12px;font-weight:700">Según tu peso y tu altura. Es orientativo: no distingue músculo de grasa.</p></div>` : ''}
-    <button class="btn pink" data-apuntarpeso="1" style="width:100%;min-height:54px;margin-top:14px">⚖️ Apuntar peso</button>
-    <button class="btn" data-borrarpesos="1" style="width:100%;min-height:48px;margin-top:10px;background:var(--pl);color:var(--plink)">🗑 Borrar todos los pesos</button>`;
+    <button class="btn pink" data-apuntarpeso="1" style="width:100%;min-height:54px;margin-top:14px">⚖️ Apuntar peso</button>`;
 }
 
 /* ================= PASOS: gráfica de la semana ================= */
