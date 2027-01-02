@@ -1490,7 +1490,7 @@ iniciar();
 /* ================= ACTUALIZACIÓN AUTOMÁTICA =================
    GitHub Pages deja la web guardada en el móvil unos 10 minutos.
    Al abrir la app, miramos si hay una versión nueva y, si la hay, la cargamos. */
-const APP_VERSION = '2027-01-01-5';
+const APP_VERSION = '2027-01-02-1';
 async function buscarVersion(){
   try{
     const r = await fetch('./index.html?nc=' + Date.now(), { cache:'no-store' });
@@ -1600,6 +1600,7 @@ function pintarKcal(){
       <div class="kmac">${[['Proteínas', t.prot, mp, 'var(--acc)'], ['Hidratos', t.hc, estado.metaHc||260, '#f4a23c'], ['Grasas', t.gr, estado.metaGr||65, '#c9b458']].map(([n,v,m,c])=>
         `<div><small>${n}</small><b>${v} <span>/ ${m} g</span></b><div class="bar" style="background:var(--pl)"><i style="width:${m ? Math.min(100,v/m*100) : 0}%;background:${c}"></i></div></div>`).join('')}</div>
     </div>
+    <button class="kobj" data-pegarclaude="1" style="margin:0 0 12px">📋 Pegar de Claude</button>
     ${bloques}
     <button class="kobj" data-kform="objkcal">🎯 Cambiar objetivo</button>`;
 }
@@ -1625,6 +1626,46 @@ function pintarCuerpo(){
       <p style="margin:10px 0 0;font-size:12px;font-weight:700">Según tu peso y tu altura. Es orientativo: no distingue músculo de grasa.</p></div>` : ''}
     <button class="btn pink" data-apuntarpeso="1" style="width:100%;min-height:54px;margin-top:14px">⚖️ Apuntar peso</button>`;
 }
+
+/* ================= PEGAR DE CLAUDE =================
+   Claude da un texto así (una línea por alimento):
+     #MIVIDA
+     merienda | Plátano (92 g) | 83 | 1 | 19 | 0
+   momento | nombre | kcal | proteína | hidratos | grasa
+   Se apunta en el día que tengas abierto en Comida. */
+const MOM_TXT = { desayuno:'desayuno', 'media manana':'mediamanana', mediamanana:'mediamanana', almuerzo:'mediamanana', comida:'comida', merienda:'merienda', cena:'cena' };
+const sinTildes = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function leerClaude(t){
+  const out = [];
+  for(const linea of String(t).split(/\r?\n/)){
+    const c = linea.split('|').map(x=>x.trim());
+    if(c.length < 3) continue;                              // no es una línea de comida
+    const m = MOM_TXT[sinTildes(c[0])]; if(!m) continue;    // el momento del día tiene que ser conocido
+    const num = i => { const v = parseFloat(String(c[i]||'').replace(',','.')); return isNaN(v) ? null : Math.round(v); };
+    const kcal = num(2); if(!c[1] || kcal===null) continue;
+    const x = { m, n:c[1].slice(0,60), kcal };
+    if(num(3)!==null) x.prot = num(3); if(num(4)!==null) x.hc = num(4); if(num(5)!==null) x.gr = num(5);
+    out.push(x);
+  }
+  return out;
+}
+function apuntarClaude(t){
+  const nuevos = leerClaude(t);
+  if(!nuevos.length){ aviso('No he encontrado comidas en el texto'); return; }
+  const L = comidasHoy(true); let n = 0;
+  for(const x of nuevos){
+    // si ya estaba apuntado igual (mismo momento, nombre y kcal), no lo repite
+    if(L.some(y=>(y.m||'comida')===x.m && y.n===x.n && y.kcal===x.kcal)) continue;
+    L.push({ id:nuevoId(), ...x }); n++;
+  }
+  guardar(); pintar();
+  aviso(n ? `✓ ${n} ${n===1?'alimento apuntado':'alimentos apuntados'}` : 'Ya estaba todo apuntado');
+}
+document.addEventListener('click', e => { if(!e.target.closest('[data-pegarclaude]')) return;
+  (async()=>{ let t = '';
+    try{ t = await navigator.clipboard.readText(); }catch(_){ }
+    if(!t || !t.includes('|')) t = prompt('Pega aquí el texto que te ha dado Claude') || '';   // si el móvil no deja leer el portapapeles
+    if(t) apuntarClaude(t); })(); });
 
 /* ================= PASOS: gráfica de la semana ================= */
 let selPasoDia = null;             // día de la barra tocada (para ver sus pasos exactos)
